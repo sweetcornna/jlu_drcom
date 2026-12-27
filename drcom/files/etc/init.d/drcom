@@ -39,9 +39,9 @@ write_port_state() {
 
 get_port_lines() {
 	if command -v ss >/dev/null 2>&1; then
-		ss -lunp 2>/dev/null | awk -v port="$BIND_PORT" 'NR > 1 && index($0, ":" port) { print }'
+		ss -lunp 2>/dev/null | awk -v port="$BIND_PORT" '$4 ~ (":" port "$") { print }'
 	elif command -v netstat >/dev/null 2>&1; then
-		netstat -lunp 2>/dev/null | awk -v port="$BIND_PORT" 'NR > 2 && index($0, ":" port) { print }'
+		netstat -lunp 2>/dev/null | awk -v port="$BIND_PORT" '$4 ~ (":" port "$") { print }'
 	fi
 }
 
@@ -53,18 +53,15 @@ collect_port_owners() {
 	sed -n 's/.*users:(("\([^"]*\)".*/\1/p; s/.* [0-9][0-9]*\/\([^[:space:]]*\).*/\1/p' | sort -u
 }
 
-kill_port_pids() {
-	local signal="$1"
-	shift
-	local pid
-	for pid in "$@"; do
-		[ -n "$pid" ] || continue
-		kill -"$signal" "$pid" 2>/dev/null
-	done
+is_service_pid() {
+	local pid="$1"
+	[ "$pid" -gt 1 ] 2>/dev/null || return 1
+	[ "$(readlink "/proc/$pid/exe")" = "$SERVICE_BIN" ] || return 1
+	tr '\000' '\n' < "/proc/$pid/cmdline" | grep -Fxq "$CONF_PATH"
 }
 
 ensure_bind_port_available() {
-	local lines pids owners remaining remaining_pids pid_list wait
+	local lines pids owners remaining pid pid_list wait
 
 	lines="$(get_port_lines)"
 	if [ -z "$lines" ]; then
@@ -73,32 +70,30 @@ ensure_bind_port_available() {
 		return 0
 	fi
 
-	pids="$(printf '%s\n' "$lines" | collect_port_pids | to_csv)"
+	pid_list="$(printf '%s\n' "$lines" | collect_port_pids)"
+	pids="$(printf '%s\n' "$pid_list" | to_csv)"
 	owners="$(printf '%s\n' "$lines" | collect_port_owners | to_csv)"
-
-	if [ -z "$pids" ]; then
-		write_port_state "busy" "Port 61440 is occupied but the owning PID could not be identified." "" "$owners"
-		log_runtime "port 61440 busy without pid info; owners=$owners"
+	for pid in $pid_list; do
+		if ! is_service_pid "$pid"; then
+			pid_list=""
+			break
+		fi
+	done
+	if [ -z "$pid_list" ]; then
+		write_port_state "busy" "Port 61440 belongs to another or unidentified process." "$pids" "$owners"
+		log_runtime "port 61440 busy; pids=$pids owners=$owners"
 		return 1
 	fi
 
-	pid_list="$(printf '%s' "$pids" | tr ',' ' ')"
-	kill_port_pids TERM $pid_list
+	for pid in $pid_list; do
+		is_service_pid "$pid" && kill -TERM "$pid" 2>/dev/null
+	done
 
 	for wait in 1 2 3 4 5 6 7 8 9 10; do
 		sleep 1
 		remaining="$(get_port_lines)"
 		[ -n "$remaining" ] || break
 	done
-
-	if [ -n "$remaining" ]; then
-		remaining_pids="$(printf '%s\n' "$remaining" | collect_port_pids)"
-		if [ -n "$remaining_pids" ]; then
-			kill_port_pids KILL $remaining_pids
-			sleep 1
-		fi
-		remaining="$(get_port_lines)"
-	fi
 
 	if [ -z "$remaining" ]; then
 		write_port_state "recovered" "Port 61440 was busy and got cleared automatically." "$pids" "$owners"
@@ -112,8 +107,10 @@ ensure_bind_port_available() {
 }
 
 start_service() {
-	touch "$LOG_PATH"
-	chmod 600 "$LOG_PATH"
+	umask 077
+	[ ! -L "$LOG_PATH" ] && [ ! -L "$PORT_STATE_PATH" ] || return 1
+	touch "$LOG_PATH" && chmod 600 "$LOG_PATH" || return 1
+	"$SERVICE_BIN" -m dhcp -c "$CONF_PATH" --check >> "$LOG_PATH" 2>&1 || return 1
 
 	ensure_bind_port_available || return 1
 

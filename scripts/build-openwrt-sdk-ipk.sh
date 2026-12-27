@@ -190,44 +190,6 @@ read_pkg_value() {
   sed -n "s/^${key}:=//p" "$PACKAGE_ROOT/Makefile" | head -n 1
 }
 
-read_target_value() {
-  local key="$1"
-  local file value
-  for file in \
-    "$SDK_ROOT/target/linux/$TARGET/$SUBTARGET/target.mk" \
-    "$SDK_ROOT/target/linux/$TARGET/Makefile"
-  do
-    [[ -f "$file" ]] || continue
-    value="$(sed -n "s/^${key}:=//p" "$file" | head -n 1)"
-    if [[ -n "$value" ]]; then
-      printf '%s' "$value"
-      return 0
-    fi
-  done
-  return 1
-}
-
-resolve_target_flags() {
-  local target_arch cpu_type
-  target_arch="$(read_target_value ARCH || true)"
-  cpu_type="$(read_target_value CPU_TYPE || true)"
-
-  TARGET_CPPFLAGS="-I."
-  TARGET_CFLAGS="-std=gnu99 -Wno-unused-result"
-  TARGET_LDFLAGS=""
-
-  case "${target_arch}:${cpu_type}" in
-    mips64:mips64r2|mips64el:mips64r2)
-      TARGET_CFLAGS="$TARGET_CFLAGS -mips64r2 -mtune=mips64r2 -mabi=64 -mno-branch-likely"
-      TARGET_LDFLAGS="-mips64r2 -mabi=64 -mno-branch-likely"
-      ;;
-    mips64:octeonplus)
-      TARGET_CFLAGS="$TARGET_CFLAGS -march=octeon+ -mabi=64 -mno-branch-likely"
-      TARGET_LDFLAGS="-march=octeon+ -mabi=64 -mno-branch-likely"
-      ;;
-  esac
-}
-
 resolve_sdk_root
 
 PKG_VERSION="$(read_pkg_value PKG_VERSION)"
@@ -271,9 +233,7 @@ if [[ -z "$CC" ]]; then
   echo "Failed to locate cross compiler in SDK." >&2
   exit 1
 fi
-STRIP="${CC%-gcc}-strip"
 export STAGING_DIR="$TOOLCHAIN_DIR"
-resolve_target_flags
 
 BUILD_DIR="$WORK_ROOT/build-${TARGET}-${SUBTARGET}"
 SRC_BUILD_DIR="$BUILD_DIR/src"
@@ -282,20 +242,9 @@ CONTROL_DIR="$BUILD_DIR/control"
 
 rm -rf "$BUILD_DIR"
 mkdir -p "$SRC_BUILD_DIR" "$STAGE_DIR" "$CONTROL_DIR"
-cp -a "$PACKAGE_ROOT/src/." "$SRC_BUILD_DIR/"
-
-make -C "$SRC_BUILD_DIR" clean >/dev/null 2>&1 || true
-make -C "$SRC_BUILD_DIR" \
-  CC="$CC" \
-  TARGET="drcom" \
-  CPPFLAGS="$TARGET_CPPFLAGS" \
-  CFLAGS="$TARGET_CFLAGS" \
-  LDFLAGS="$TARGET_LDFLAGS" \
-  >/dev/null
-
-if [[ -x "$STRIP" ]]; then
-  "$STRIP" "$SRC_BUILD_DIR/drcom" || true
-fi
+cp -a "$PACKAGE_ROOT"/{Cargo.toml,Cargo.lock,build-rust.sh,src} "$SRC_BUILD_DIR/"
+export CARGO_TARGET_DIR="$WORK_ROOT/cargo-$SDK_PKGARCH"
+bash "$SRC_BUILD_DIR/build-rust.sh" "$SDK_PKGARCH" "$CC"
 
 mkdir -p \
   "$STAGE_DIR/usr/bin" \
@@ -330,7 +279,7 @@ INSTALLED_SIZE="$(( $(du -sk "$STAGE_DIR" | awk '{print $1}') * 1024 ))"
 cat > "$CONTROL_DIR/control" <<EOF
 Package: $OUTPUT_PKG_NAME
 Version: $PKG_FULL_VERSION
-Depends: libc, luci-base, luci-lua-runtime
+Depends: libc, libgcc1, luci-base, luci-lua-runtime
 Source: feeds/base/$OUTPUT_PKG_NAME
 SourceName: $OUTPUT_PKG_NAME
 License: AGPL-3.0-or-later
@@ -339,7 +288,7 @@ SourceDateEpoch: $SOURCE_DATE_EPOCH
 Maintainer: $OUTPUT_PKG_NAME maintainers
 Architecture: $SDK_PKGARCH
 Installed-Size: $INSTALLED_SIZE
-Description: DrCOM client (dogcom C implementation) with the enhanced LuCI dashboard and compatibility package layout.
+Description: Rust DrCOM client with LuCI configuration, diagnostics and live logs.
 EOF
 
 cat > "$CONTROL_DIR/conffiles" <<'EOF'

@@ -1,0 +1,25 @@
+[package]
+name = "drcom"
+version = "2.0.0"
+edition = "2021"
+rust-version = "1.89"
+license = "AGPL-3.0-or-later"
+description = "DrCOM client for OpenWrt"
+
+[features]
+force-encrypt = []
+
+[dependencies]
+getrandom = "0.2"
+lexopt = "0.3"
+libc = "0.2"
+md-5 = "0.10"
+md4 = "0.10"
+sha1 = "0.10"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

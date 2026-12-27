@@ -6,6 +6,5 @@
 Thumbs.db
 dist/
 .work/
-jludrcom/src/*.o
-jludrcom/src/jludrcom
-jludrcom/src/tests/parser_smoke
+target/
+__pycache__/

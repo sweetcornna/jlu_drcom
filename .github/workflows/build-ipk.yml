@@ -47,42 +47,55 @@ jobs:
           python3 -m py_compile scripts/build-legacy-ipk.py
           python3 -m py_compile scripts/generate-openwrt-sdk-matrix.py
           python3 -m py_compile scripts/patch-package-layout.py
-          python3 -m py_compile scripts/tests/auth_static_smoke.py
           python3 -m py_compile scripts/tests/ipk_archive_smoke.py
           python3 -m py_compile scripts/tests/luci_static_smoke.py
           python3 -m py_compile scripts/tests/sdk_script_smoke.py
           bash -n scripts/build-openwrt-sdk-ipk.sh
-          python3 scripts/tests/auth_static_smoke.py
+          bash -n drcom/build-rust.sh
+          sh scripts/tests/init_smoke.sh
           python3 scripts/tests/ipk_archive_smoke.py
           python3 scripts/tests/package_layout_smoke.py
           python3 scripts/tests/sdk_script_smoke.py
           python3 scripts/tests/luci_static_smoke.py
 
-      - name: Validate LuCI controller syntax
-        run: npx --yes luaparse drcom/files/usr/lib/lua/luci/controller/drcom.lua > /dev/null
+      - name: Test LuCI configuration and service controls
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y lua5.1
+          lua5.1 scripts/tests/luci_controller_smoke.lua
 
       - name: Validate LuCI inline script syntax
         run: |
           python3 - <<'PY'
           from pathlib import Path
           html = Path('drcom/files/usr/lib/lua/luci/view/drcom/form.htm').read_text(encoding='utf-8')
-          marker = '<script type="text/javascript">'
-          start = html.index(marker) + len(marker)
+          import re
+          start = re.search(r'<script(?: type="text/javascript")?>', html).end()
           end = html.index('</script>', start)
           with Path('.tmp-luci-form.js').open('w', encoding='utf-8', newline='\n') as handle:
               handle.write(html[start:end])
           PY
           node --check .tmp-luci-form.js
 
-      - name: Run source smoke tests
+      - name: Test the LuCI interface in Chromium
         run: |
-          make -C drcom/src test-parser
-          make -C drcom/src test-retry-policy
-          make -C drcom/src test-protocol-packet
-          make -C drcom/src test-keepalive-packet
+          python3 -m venv .work/browser
+          .work/browser/bin/python -m pip install playwright==1.66.1
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium || true)"
+          if [ -z "$CHROMIUM_PATH" ]; then
+            unset CHROMIUM_PATH
+            .work/browser/bin/python -m playwright install chromium --only-shell
+          fi
+          .work/browser/bin/python scripts/tests/luci_browser.py
 
-      - name: Build bundled source
-        run: make -C drcom/src
+      - name: Validate Rust and exercise the client on loopback
+        working-directory: drcom
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets --locked -- -D warnings
+          cargo test --locked
+          cargo build --release --locked
+          python3 ../scripts/tests/client_smoke.py target/release/drcom
 
   plan:
     name: plan-matrix
@@ -122,6 +135,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Install Rust with target standard library sources
+        run: rustup toolchain install nightly-2026-12-27 --profile minimal --component rust-src
 
       - name: Build package
         run: |

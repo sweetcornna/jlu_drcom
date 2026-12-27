@@ -1,33 +1,78 @@
 # drcom
 
-面向 OpenWrt 的通用 DrCOM 客户端认证插件服务源码仓库，基于 `dogcom` C 实现，并集成 LuCI 控制面板。
-
-这个仓库的目标不是只存一个现成 `ipk`，而是提供一套可以持续维护、自动构建、直接发布的 OpenWrt 包源码：
-
-- `drcom_openwrt` 兼容二进制
-- LuCI 控制面板
-- 默认配置模板
-- `procd` 服务脚本
-- GitHub Actions 多架构自动构建与 Release 发布
+面向 OpenWrt 的 Rust DrCOM 客户端，兼容 dogcom 配置与 DrCOM 协议，提供 procd 服务和中英文 LuCI 控制台。发布包名为 `drcom_openwrt`，源码 feed 中的包名为 `drcom`。
 
 ## 功能
 
-- 基于 C 实现，适合路由器长期运行
-- LuCI 控制面板，支持配置编辑、状态查看、日志查看、错误诊断
-- `Save & Restart` 正常工作
-- 启动前自动检测并清理 UDP `61440` 端口占用
-- 支持旧版 dogcom 风格配置语法
-- 增加服务端强制下线冷却识别，避免把 `0x15` 误判成单纯客户端版本错误
+- DHCP、PPPoE 和 Linux 有线 802.1X，支持 `jlu-modern`、`jlu-legacy`、`generic` 配置
+- DHCP 登录、心跳、下线和服务端冷却识别，校验 UDP 来源、响应阶段及长度
+- LuCI 配置编辑、服务控制、状态、日志和网络诊断。保存前调用 Rust 校验，成功后原子替换配置
+- 启动时检查 UDP `61440`，仅向使用本服务二进制及同一配置的进程请求正常退出
+
+## LuCI 控制台
+
+在 LuCI 中进入「服务 → DrCOM」。概览页显示登录结果、开机自启、诊断和认证服务器。展开「网络信息」或「服务详情」可查看路由、端口和进程。配置和日志各有独立页签，切换时保留编辑草稿。键盘焦点位于页签时，可用左右方向键切换。
+
+配置编辑器带有行号。支持语法预览的浏览器会在常规配置预览中遮住密码，进入编辑时显示原文。遮挡仅用于屏幕显示，配置文件仍以明文保存在路由器上，请保留 `0600` 权限。保存前先校验，校验失败时可按报错行号修改草稿。
+
+从 `1.0.0-18` 升级时，先备份 `/etc/drcom.conf`，安装匹配设备的 `ipk`。若 opkg 提示生成 `/etc/drcom.conf-opkg`，当前配置仍在原路径，新文件是随包附带的示例。
+
+Release 安装包不会主动停止正在运行的 DrCOM。需要保持当前连接时，仅执行下面的配置检查。新版 LuCI 刷新后即可使用，当前进程继续维持认证，新程序在服务下次启动时生效。
+
+```sh
+/usr/bin/drcom_openwrt -m dhcp -c /etc/drcom.conf --check
+```
+
+重启服务或在 LuCI 中点击「保存并重启」会触发重新认证，可能短暂断网。请在允许中断的时间执行。
+
+## 本地构建和测试
+
+使用 Rust 1.89 或更新版本，在仓库根目录执行以下命令。
+
+```sh
+cd drcom
+cargo test --locked
+cargo clippy --locked --all-targets -- -D warnings
+cargo build --release --locked
+cargo run --locked -- -m dhcp -c files/etc/drcom.conf --check
+# Linux 回环集成测试，使用模拟网关和虚构账号
+python3 ../scripts/tests/client_smoke.py target/release/drcom
+```
+
+程序位于 `drcom/target/release/`。运行 `drcom --help` 查看选项。`--check` 只校验配置，不启动服务或发送报文。配置需为 UTF-8，大小上限 64 KiB。命令行 `-b`、`-l` 和 `-e` 优先于配置文件里的对应项。
+
+### LuCI 浏览器回归测试
+
+在仓库根目录运行以下命令，使用 Chromium 检查中英文、深浅色、320 至 1280 像素宽度的布局、配置草稿和服务按钮。测试使用本地示例配置和模拟响应，不会连接路由器。浏览器测试依赖只需安装在开发机上。
+
+```sh
+python3 -m venv .work/browser
+.work/browser/bin/python -m pip install playwright==1.66.1
+.work/browser/bin/python -m playwright install chromium --only-shell
+.work/browser/bin/python scripts/tests/luci_browser.py
+```
+
+如果开发机已有 Chromium，可设置 `CHROMIUM_PATH` 指向浏览器可执行文件，跳过浏览器下载。
+
+### 性能与体积
+
+在 OpenWrt 24.10.7 的 x86_64 SDK 下，使用相同的示例配置、musl 和本地模拟网关，对比旧版 C 客户端与 2.0.0 的 Rust 客户端。旧版仅将登录校验的临时缓冲区从 8 字节扩为 16 字节，避免越界写入。
+
+| 测量项 | C 版 | Rust 版 |
+| --- | ---: | ---: |
+| 网关发出登录确认至收到首次心跳，3 次中位数 | 3,130 ms | 0.32 ms |
+| 启动至首轮心跳完成的日志写入量 | 2,211 字节 | 159 字节 |
+| 去除调试符号后的可执行文件 | 50.6 KiB | 134.1 KiB |
+
+测试启用 `keepalive1_mod`，关闭启动延迟，网关不发送可选的登录附加通知。Rust 版收到确认后直接发起心跳，省去了等待通知的超时。该结果只衡量这段等待时间，无法据此推算实际校园网的登录总耗时或吞吐量。
 
 ## 目录结构
 
-- `drcom/`：OpenWrt 包源码目录。为了兼容当前仓库结构，源码目录仍保留 `drcom/` 这个名字；GitHub Release 产物与路由器安装后的包名为 `drcom_openwrt`
-- `drcom/src/`：内置 `dogcom` C 源码
-- `drcom/files/`：安装到路由器上的配置、服务脚本、LuCI 页面
-- `scripts/generate-openwrt-sdk-matrix.py`：从 OpenWrt 官方 release 自动发现 SDK，并按 `pkgarch` 去重
-- `scripts/build-openwrt-sdk-ipk.sh`：使用官方 SDK toolchain 交叉编译，并按已验证的 legacy `tar.gz` 结构打包单个 `ipk`
-- `scripts/build-legacy-ipk.py`：构造 legacy OpenWrt `ipk` 外层 `./debian-binary` / `./data.tar.gz` / `./control.tar.gz`
-- `.github/workflows/build-ipk.yml`：GitHub Actions 自动构建与发布流程
+- `drcom/Cargo.toml`、`drcom/Cargo.lock` 和 `drcom/src/` 包含 Rust 客户端、依赖锁和单元测试
+- `drcom/files/` 包含 OpenWrt 配置、procd 脚本和 LuCI 所需的 Lua 控制器与 HTML 模板
+- `drcom/build-rust.sh` 供 feed 和独立打包脚本共用，按 OpenWrt 架构选择 Rust 目标并链接 SDK 的 musl
+- `scripts/` 包含 SDK 架构发现、包名转换、ipk 生成脚本及集成测试
+- `.github/workflows/build-ipk.yml` 负责持续集成及发布
 
 ## 安装
 
@@ -138,6 +183,12 @@ ip route get 10.100.61.3
 
 ### 作为 OpenWrt feed 使用
 
+在 Linux x86_64 构建机上先准备 Rust 工具链。首次构建需要联网下载 Cargo 锁定的依赖和标准库源码。SDK 构建使用 nightly 的 `build-std`，以覆盖缺少预编译标准库的 MIPS 等架构。
+
+```sh
+rustup toolchain install nightly-2026-12-27 --profile minimal --component rust-src
+```
+
 这里有一个命名差异需要说明：
 
 - GitHub Release 直接安装到路由器上的包名是 `drcom_openwrt`
@@ -207,9 +258,17 @@ startup_delay_seconds=60
 
 `startup_delay_seconds` 用来处理路由器刚重启时认证端残留在线状态的问题。JLU profile 默认设置为 60 秒；`generic` 默认不等待。如果确认优雅下线已经稳定，可以设为 `0` 关闭启动等待。
 
+用户名最多 35 字节。JLU 或 ROR 模板的密码最多 16 字节，普通模板最多 19 字节。普通模板使用 17 至 19 字节密码时不会切换到 JLU 模板。请用引号包住含有首尾空格的值。
+
+### PPPoE 和 802.1X
+
+procd 默认使用 DHCP。PPPoE 模式可通过 `-m pppoe` 启动，要求 `server`，可选 `pppoe_flag` 和旧版 `keep_alive2_flag`。如需启用旧版强制加密编译选项，使用 `cargo build --release --locked --features force-encrypt`。
+
+在 Linux 上，`-x` 会在有载波的有线接口上尝试 802.1X，建议用 `--interface eth1` 指定实际接口。两种方式都需要用户名、密码和原始套接字权限。独立运行可加 `-d`，procd 管理时保持前台模式。
+
 ### 大流量和 UDP 丢包
 
-吉林大学相关实现里明确提到校园网 UDP 丢包会导致心跳包丢失，进而被认证服务器判定离线。本项目现在对 DHCP challenge、logout、keepalive1、keepalive2 的关键 UDP 交换都做了同包超时重发：一次发送后如果 3 秒内没有收到回复，会最多重发 3 次，再把这一轮视为失败。登录正文包不做盲目重发，避免服务器已经登录成功但成功回包丢失时，被重复登录包扰乱状态。
+DHCP challenge、keepalive1 和 keepalive2 每次最多等待 3 秒，超时最多重发 3 次。无关 UDP 包不会延长等待时间。登录正文只发送一次，登录成功后直接开始心跳。连续 6 轮心跳失败时退避再登录。停止服务时，下线 challenge 和下线正文每步最多尝试 2 次、每次 1.25 秒，为 procd 的 10 秒退出期限预留时间。
 
 如果日志里出现 `UDP response timeout. Resending packet`，通常说明认证 UDP 在当时有丢包或拥塞；如果出现 `Ignoring unexpected UDP response while waiting for current packet`，说明客户端在等待当前 challenge/keepalive 回复时先收到了陈旧或无关的 UDP 包，已跳过继续等正确回复。大流量下载时可以同时检查：
 
@@ -254,6 +313,8 @@ ss -lunp | grep ':61440'
 /usr/bin/drcom_openwrt -m dhcp -c /etc/drcom.conf -e -l /tmp/drcom.log
 ```
 
+`-v` 输出报文类型和大小。日志只记录事件，不打印配置密码或原始认证报文。下一条日志会使 `/tmp/drcom.log` 超过 256 KiB 时，客户端先清空文件再写入。指定其他路径时只追加内容，需自行管理日志大小。
+
 查看日志：
 
 ```sh
@@ -271,7 +332,7 @@ logread | grep -E 'drcom|dogcom|EAP'
 
 当前工作流不再使用 `gh-action-sdk + make package/.../compile` 路线，而是改为和本地已验证结果一致的手工打包路线：
 
-1. `verify`：校验 Lua、内联 JS、配置解析器测试
+1. `verify` 检查 Rust 格式、Clippy、单元与回环测试、Lua 控制器、内联 JS、Chromium 交互和打包流程
 2. `plan-matrix`：从 OpenWrt 官方 release 页面自动发现 target / subtarget，并从 `packages/Packages.gz` 提取 `Architecture`，按 `pkgarch` 去重
 3. `build`：对每个唯一 `pkgarch` 使用官方 SDK toolchain 交叉编译，并按已验证的 legacy `tar.gz` 兼容格式打包
 4. `release`：在标签构建时直接发布多个 `.ipk` 和 `.sha256`
@@ -290,9 +351,7 @@ logread | grep -E 'drcom|dogcom|EAP'
 
 ## 支持架构
 
-本地已经重点验证：
-
-- `aarch64_generic`（NanoPi R2S / `rockchip/armv8`）
+使用 OpenWrt 24.10.7 官方 SDK 构建的 `x86_64`、`aarch64_generic`、`mipsel_24kc` 和 `arm_fa526` 安装包通过了普通 DHCP、改版心跳 DHCP 和 PPPoE 回环测试。x86_64 在 Linux 上运行，其余三种架构用 QEMU 运行。另在 NanoPi R2S 上运行了新版程序的离线配置检查。真实校园网重新认证仍待验证。下表用于选择架构，实际发布范围以构建产物为准。
 
 GitHub Actions 会从 OpenWrt 官方 `24.10.7` release 自动发现并去重所有可用 `pkgarch`，因此最终 Release 会直接包含该版本官方 SDK 能构建出的多架构 `ipk`。Release 文件名遵循：
 
@@ -343,7 +402,7 @@ GitHub Actions 会从 OpenWrt 官方 `24.10.7` release 自动发现并去重所�
 
 ## 本地复现单架构打包
 
-如果你已经有一个官方 SDK，也可以直接复用仓库脚本本地打包：
+先按上面的 feed 构建说明安装 nightly 和 rust-src。可传入本地 SDK，也可以省略 `--sdk-root` 让脚本下载并校验对应 SDK。
 
 ```sh
 bash scripts/build-openwrt-sdk-ipk.sh \
@@ -362,6 +421,6 @@ bash scripts/build-openwrt-sdk-ipk.sh \
 
 ## 许可证
 
-- C 客户端源码基于上游 `dogcom`
+- Rust 客户端沿用上游 `dogcom` 的协议行为和 AGPL 许可
 - 仓库保留上游 AGPL 许可证文本
 - OpenWrt / LuCI 适配和控制面板改造在本仓库继续维护
