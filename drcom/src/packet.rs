@@ -14,11 +14,10 @@ pub fn digest(parts: &[&[u8]]) -> Token {
 }
 
 fn xor_words(packet: &[u8], initial: u32, factor: u32) -> Seed {
-    packet
-        .chunks_exact(4)
-        .fold(initial, |sum, word| {
-            sum ^ u32::from_le_bytes(word.try_into().unwrap())
-        })
+    let (words, _) = packet.as_chunks::<4>();
+    words
+        .iter()
+        .fold(initial, |sum, &word| sum ^ u32::from_le_bytes(word))
         .wrapping_mul(factor)
         .to_le_bytes()
 }
