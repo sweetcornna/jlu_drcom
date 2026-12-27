@@ -1,8 +1,8 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=drcom
-PKG_VERSION:=1.0.0
-PKG_RELEASE:=18
+PKG_VERSION:=2.0.0
+PKG_RELEASE:=3
 
 PKG_MAINTAINER:=ymylive
 PKG_LICENSE:=AGPL-3.0-or-later
@@ -16,13 +16,12 @@ define Package/drcom
   CATEGORY:=Network
   TITLE:=OpenWrt DrCOM client service with LuCI dashboard
   URL:=https://github.com/ymylive/drcom
-  DEPENDS:=+luci-base +luci-lua-runtime
+  DEPENDS:=+libgcc +luci-base +luci-lua-runtime
 endef
 
 define Package/drcom/description
- A general-purpose DrCOM client service for OpenWrt routers, based on the
- dogcom C implementation, bundled with a LuCI control panel, live logs,
- config validation, and automatic UDP 61440 port recovery.
+ Rust DrCOM client for OpenWrt with a LuCI control panel, configuration
+ validation, live logs and network diagnostics.
 endef
 
 define Package/drcom/conffiles
@@ -46,16 +45,12 @@ endef
 
 define Build/Prepare
 	$(INSTALL_DIR) $(PKG_BUILD_DIR)
-	$(CP) ./src/. $(PKG_BUILD_DIR)/
+	$(CP) ./src ./Cargo.toml ./Cargo.lock ./build-rust.sh $(PKG_BUILD_DIR)/
 endef
 
 define Build/Compile
-	+$(MAKE) -C $(PKG_BUILD_DIR) \
-		CC="$(TARGET_CC)" \
-		CPPFLAGS="$(TARGET_CPPFLAGS) -I$(PKG_BUILD_DIR)" \
-		CFLAGS="$(TARGET_CFLAGS) -Wno-unused-result" \
-		LDFLAGS="$(TARGET_LDFLAGS)" \
-		TARGET="drcom"
+	STAGING_DIR="$(STAGING_DIR)" bash $(PKG_BUILD_DIR)/build-rust.sh \
+		"$(ARCH_PACKAGES)" "$(TARGET_CC)"
 endef
 
 define Package/drcom/install

@@ -16,7 +16,7 @@ Success means a user can understand whether authentication is running, see what 
 
 ## Brand Personality
 
-Calm, precise, readable. The interface should feel close to Apple system settings and network panels: quiet, trustworthy, polished, and task-focused rather than decorative.
+Calm, precise, readable. Use LuCI's native shell and familiar browser controls. Take cues from ChatGPT settings with a neutral background, clear typography, generous spacing, thin dividers and a single high-contrast primary action. Keep DrCOM's own identity.
 
 ## Anti-references
 
@@ -25,7 +25,7 @@ Do not make the LuCI page look like a neon terminal, a gaming dashboard, a heavy
 ## Design Principles
 
 1. **Status first, decoration second** — service state, autostart state, validation, and logs must be immediately legible before any visual flourish.
-2. **Apple-like restraint** — use familiar system typography, calm material surfaces, measured spacing, and semantic color only where it helps the task.
+2. **Visual hierarchy** — keep routine actions in the overview. Use native disclosures for infrequent technical details and give configuration and logs dedicated views.
 3. **Router-friendly polish** — keep CSS self-contained, dependency-free, responsive, and conservative enough for LuCI environments and embedded devices.
 4. **Guide recovery** — errors and warnings should explain likely causes and next actions, not merely report failure.
 5. **Respect density** — the page should feel modern without hiding the configuration, status, and log information power users need.

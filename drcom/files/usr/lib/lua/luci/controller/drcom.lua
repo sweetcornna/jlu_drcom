@@ -4,6 +4,7 @@ local CONF_PATH = "/etc/drcom.conf"
 local INIT_PATH = "/etc/init.d/drcom"
 local LOG_PATH = "/tmp/drcom.log"
 local SERVICE_NAME = "drcom"
+local SERVICE_BIN = "/usr/bin/" .. SERVICE_NAME
 local BIND_PORT = "61440"
 local PORT_STATE_PATH = "/tmp/drcom-port-state"
 local SNAPSHOT_CACHE_TTL = 3
@@ -21,15 +22,12 @@ else
 	end
 end
 
-local function translate(text)
-	if i18n.load then
-		i18n.load("drcom")
-	elseif i18n.loadc then
-		i18n.loadc("drcom")
-	end
-
-	return i18n.translate(text)
+if i18n.load then
+	i18n.load("drcom")
+elseif i18n.loadc then
+	i18n.loadc("drcom")
 end
+local translate = i18n.translate
 
 local function localized_message(key, text)
 	return {
@@ -96,10 +94,10 @@ local function get_pid()
 end
 
 local function normalize_conf_value(value)
-	local normalized = trim(value)
-	normalized = normalized:gsub("^'(.*)'$", "%1")
-	normalized = normalized:gsub('^"(.*)"$', "%1")
-	return normalized
+	local raw = trim(value)
+	local quoted = raw:match("^'(.*)'%s*#") or raw:match('^"(.*)"%s*#')
+		or raw:match("^'(.*)'$") or raw:match('^"(.*)"$')
+	return quoted or raw
 end
 
 local function parse_config(text)
@@ -132,89 +130,38 @@ local function parse_config(text)
 	return conf
 end
 
+-- Use the same parser as the service for both external edits and new submissions.
+local function check_file(path)
+	local sys = require "luci.sys"
+	local result = trim(sys.exec(SERVICE_BIN .. " -m dhcp --check -c " .. shell_quote(path) .. " 2>&1"))
+	if result == "Configuration OK" then
+		return nil
+	end
+	return result:match("^drcom: (.+)") or "Configuration check failed."
+end
+
 local function validate_config(conf)
-	local required_keys = {
-		"server",
-		"username",
-		"password",
-		"host_ip",
-		"mac"
-	}
-	local using_profile = trim(conf.keys.profile) ~= ""
-	local missing_keys = {}
-	local warnings = {}
-	local invalid_keys = {}
-	local function add_warning(key, text)
-		append_value(warnings, localized_message(key, text))
+	local required = { "server", "username", "password", "host_ip", "mac" }
+	if trim(conf.keys.profile) == "" then
+		append_value(required, "AUTH_VERSION")
+		append_value(required, "KEEP_ALIVE_VERSION")
 	end
-	local function add_invalid(key)
-		append_value(invalid_keys, key)
-	end
-	local function is_parser_bool(value)
-		return value == "True" or value == "False" or value == "1" or value == "0"
-	end
-
-	if not using_profile then
-		append_value(required_keys, "AUTH_VERSION")
-		append_value(required_keys, "KEEP_ALIVE_VERSION")
-	end
-
-	for _, key in ipairs(required_keys) do
-		if trim(conf.keys[key]) == "" then
+	local missing_keys, invalid_keys, warnings = {}, {}, {}
+	for _, key in ipairs(required) do
+		if (conf.keys[key] or "") == "" then
 			append_value(missing_keys, key)
 		end
 	end
-
-	if using_profile and conf.keys.profile ~= "jlu-modern" and conf.keys.profile ~= "jlu-legacy" and conf.keys.profile ~= "generic" then
-		add_invalid("profile")
-		add_warning("config.warning.profile", "profile should be jlu-modern, jlu-legacy, or generic.")
-	end
-
-	if conf.keys.server ~= nil and conf.keys.server ~= "" and not conf.keys.server:match("^%d+%.%d+%.%d+%.%d+$") then
-		add_warning("config.warning.serverIpv4", "server should be an IPv4 address.")
-	end
-
-	if conf.keys.host_ip ~= nil and conf.keys.host_ip ~= "" and not conf.keys.host_ip:match("^%d+%.%d+%.%d+%.%d+$") then
-		add_warning("config.warning.hostIpIpv4", "host_ip should be an IPv4 address.")
-	end
-
-	if conf.keys.mac ~= nil and conf.keys.mac ~= "" and not (
-		conf.keys.mac:match("^0x[%x][%x][%x][%x][%x][%x][%x][%x][%x][%x][%x][%x]$") or
-		conf.keys.mac:match("^[%x][%x]:[%x][%x]:[%x][%x]:[%x][%x]:[%x][%x]:[%x][%x]$")
-	) then
-		add_warning("config.warning.macFormat", "mac should use either 0xB025AA851014 or B0:25:AA:85:10:14.")
-	end
-
-	if conf.keys.ror_version ~= nil and conf.keys.ror_version ~= "" and not is_parser_bool(conf.keys.ror_version) then
-		add_invalid("ror_version")
-		add_warning("config.warning.rorVersion", "ror_version should be True, False, 1, or 0.")
-	end
-
-	if conf.keys.jlu_mode ~= nil and conf.keys.jlu_mode ~= "" and not is_parser_bool(conf.keys.jlu_mode) then
-		add_invalid("jlu_mode")
-		add_warning("config.warning.jluMode", "jlu_mode should be True, False, 1, or 0.")
-	end
-
-	if conf.keys.startup_delay_seconds ~= nil and conf.keys.startup_delay_seconds ~= "" then
-		local raw_startup_delay_seconds = trim(conf.keys.startup_delay_seconds)
-		local startup_delay_seconds = tonumber(raw_startup_delay_seconds)
-		if not raw_startup_delay_seconds:match("^%d+$") or startup_delay_seconds == nil or startup_delay_seconds > 1800 then
-			add_invalid("startup_delay_seconds")
-			add_warning("config.warning.startupDelay", "startup_delay_seconds should be an integer from 0 to 1800.")
+	if #missing_keys == 0 then
+		local err = check_file(CONF_PATH)
+		if err then
+			append_value(invalid_keys, err:match("^Invalid ([%w_]+)") or err)
+			append_value(warnings, localized_message(nil, err))
 		end
 	end
-
-	if conf.keys.keepalive1_mod == nil or conf.keys.keepalive1_mod == "" then
-		add_warning("config.warning.keepalive1Mod", "keepalive1_mod is recommended to improve compatibility.")
-	elseif not is_parser_bool(conf.keys.keepalive1_mod) then
-		add_invalid("keepalive1_mod")
-		add_warning("config.warning.keepalive1ModValue", "keepalive1_mod should be True, False, 1, or 0.")
+	if conf.keys.keepalive1_mod == nil then
+		append_value(warnings, localized_message("config.warning.keepalive1Mod", "keepalive1_mod is recommended to improve compatibility."))
 	end
-
-	if conf.non_empty_lines ~= 0 and count_keys(conf.keys) == 0 then
-		add_warning("config.warning.unsupportedFormat", "Configuration uses an unsupported format; prefer dogcom-style key = 'value' lines.")
-	end
-
 	return {
 		valid = #missing_keys == 0 and #invalid_keys == 0,
 		missing_keys = missing_keys,
@@ -224,6 +171,25 @@ local function validate_config(conf)
 		non_empty_lines = conf.non_empty_lines,
 		raw_lines = conf.raw_lines
 	}
+end
+
+local function save_config(body)
+	local fs = require "nixio.fs"
+	local failed = "Cannot safely save configuration."
+	if #body > 65536 then return "Configuration exceeds 64 KiB." end
+	-- Same filesystem as CONF_PATH, created exclusively with mode 0600.
+	local tmp = shell_exec("mktemp /etc/.drcom.XXXXXX")
+	if not tmp:match("^/etc/%.drcom%.[%w]+$") then return failed end
+	local err = failed
+	if fs.writefile(tmp, body) and fs.readfile(tmp) == body and fs.chmod(tmp, "0600") then
+		err = check_file(tmp)
+		if not err then
+			if fs.rename(tmp, CONF_PATH) then return nil end
+			err = failed
+		end
+	end
+	fs.unlink(tmp)
+	return err
 end
 
 local function read_log_tail(limit)
@@ -238,7 +204,7 @@ local function read_log_tail(limit)
 	end
 
 	return {
-		text = shell_exec("logread | grep -E 'drcom|dogcom|EAP|procd' | tail -n " .. limit),
+		text = shell_exec("logread | grep -Ei 'drcom|dogcom' | tail -n " .. limit),
 		source = "logread"
 	}
 end
@@ -272,7 +238,8 @@ local function get_port_usage(port)
 	local pattern = ":" .. tostring(port)
 
 	for _, line in ipairs(split_lines(output)) do
-		if line:find(pattern, 1, true) then
+		local addr = line:match("^%s*%S+%s+%S+%s+%S+%s+(%S+)")
+		if addr and addr:sub(-#pattern) == pattern then
 			append_unique(lines, seen_lines, line)
 			for pid in line:gmatch("pid=(%d+)") do
 				append_unique(pids, seen_pids, pid)
@@ -313,7 +280,7 @@ end
 local function read_wan_runtime()
 	local raw = shell_exec("ubus call network.interface.wan status")
 	local data = nil
-	local proto = trim(shell_exec("uci -q get network.wan.proto"))
+	local proto = ""
 	local device = ""
 	local address = ""
 
@@ -326,16 +293,22 @@ local function read_wan_runtime()
 	end
 
 	if data then
-		proto = trim(data.proto or proto)
+		proto = trim(data.proto)
 		device = trim(data.l3_device or data.device or "")
 		address = first_ipv4_address(data)
 	end
 
 	return {
-		proto = proto,
+		proto = proto ~= "" and proto or shell_exec("uci -q get network.wan.proto"),
 		device = device,
 		address = address
 	}
+end
+
+local function no_route(line)
+	return line:match("Not server in range") or line:match("Network unreachable")
+		or line:match("Network is unreachable") or line:match("No route to host")
+		or line:match("Host is unreachable")
 end
 
 local function detect_challenge(log_text)
@@ -346,7 +319,11 @@ local function detect_challenge(log_text)
 	for index = #lines, 1, -1 do
 		local line = trim(lines[index])
 		if line ~= "" then
-			if line:match("Login success") or line:match("Logged in") then
+			if line:find("[drcom-init]", 1, true) then
+				break
+			elseif line:match("Logged out") or line:match("Login failed") or line:match("Failed to keep in touch") then
+				return { code = "idle", status = translate("Idle"), line = line }
+			elseif line:match("Login success") or line:match("Logged in") or line:match("in loop%.") then
 				return { code = "authenticated", status = translate("Authenticated"), line = line }
 			elseif line:match("Initial boot grace period is active") or line:match("Delaying first login attempt") then
 				return { code = "waiting", status = translate("Waiting"), line = line }
@@ -354,7 +331,7 @@ local function detect_challenge(log_text)
 				return { code = "received", status = translate("Received"), line = line }
 			elseif line:match("Failed to recv data") then
 				return { code = "timeout", status = translate("Timed out"), line = line }
-			elseif line:match("Not server in range") then
+			elseif no_route(line) then
 				return { code = "unreachable", status = translate("Unreachable"), line = line }
 			elseif line:match("%[Challenge sent%]") then
 				send_line = line
@@ -380,7 +357,7 @@ local function build_network_state(conf, log_text, service_pid)
 	local route_interface = ""
 	local port_usage = get_port_usage(BIND_PORT)
 	local port_blocked = false
-	local challenge = detect_challenge(log_text)
+	local challenge = detect_challenge(service_pid ~= "" and log_text or "")
 	local idx
 
 	if configured_server ~= "" then
@@ -393,9 +370,8 @@ local function build_network_state(conf, log_text, service_pid)
 		for idx = 1, #port_usage.lines do
 			local line = port_usage.lines[idx]
 			local owned_by_service = false
-			if service_pid ~= "" and line:match("pid=" .. service_pid) then
-				owned_by_service = true
-			elseif line:match(SERVICE_NAME) then
+			if service_pid ~= "" and (line:match("pid=" .. service_pid .. "%f[%D]")
+				or line:match("%f[%d]" .. service_pid .. "/" .. SERVICE_NAME .. "%f[%W]")) then
 				owned_by_service = true
 			end
 
@@ -463,6 +439,10 @@ local function extract_issues(log_text, config_state, running, network_state)
 
 	for index = #lines, 1, -1 do
 		local line = lines[index]
+		-- Older errors remain visible in the log, but no longer describe this session.
+		if line:find("[drcom-init]", 1, true) or line:match("Logged out") or line:match("in loop%.") then
+			break
+		end
 		if line:match("Segmentation fault") then
 			append_issue(issues, seen, "critical", "issue.programCrashed.title", "Program crashed", line, "issue.programCrashed.hint", "Check config format carefully, especially mac and boolean fields.")
 		elseif line:match("Failed to bind socket") or line:match("Address in use") then
@@ -487,7 +467,7 @@ local function extract_issues(log_text, config_state, running, network_state)
 			append_issue(issues, seen, "critical", "issue.authFailed.title", "Authentication failed", line, "issue.authFailed.hint", "Confirm username and password from the campus account.")
 		elseif line:match("No this user") then
 			append_issue(issues, seen, "critical", "issue.userNotFound.title", "User does not exist", line, "issue.userNotFound.hint", "Check the username format exported from the official client.")
-		elseif line:match("Not server in range") or line:match("Failed to recv data") then
+		elseif no_route(line) or line:match("Failed to recv data") then
 			append_issue(issues, seen, "warning", "issue.serverNoResponse.title", "Server did not respond", line, "issue.serverNoResponse.hint", "Verify server, host_ip, upstream interface, and whether 802.1X is required.")
 		elseif line:match("crash loop") then
 			append_issue(issues, seen, "critical", "issue.crashLoop.title", "Service is crashing repeatedly", line, "issue.crashLoop.hint", "Run drcom in foreground and inspect the latest error before re-enabling respawn.")
@@ -495,6 +475,7 @@ local function extract_issues(log_text, config_state, running, network_state)
 			append_issue(issues, seen, "warning", "issue.keepaliveFailed.title", "Keepalive failed", line, "issue.keepaliveFailed.hint", "Login may have succeeded but keepalive packets are not being acknowledged.")
 		elseif line:match("Login success") or line:match("Logged in") then
 			append_issue(issues, seen, "info", "issue.loginSucceeded.title", "Login succeeded recently", line, "issue.loginSucceeded.hint", "If Internet still fails, continue checking route, DNS, and NAT status.")
+			break
 		end
 
 		if #issues >= 5 then
@@ -513,7 +494,7 @@ local function extract_issues(log_text, config_state, running, network_state)
 
 		if network_state.recovery_status == "failed" or network_state.recovery_status == "busy" then
 			append_issue(issues, seen, "warning", "issue.autoRecoveryFailed.title", "Automatic port recovery failed", network_state.recovery_message, "issue.autoRecoveryFailed.hint", "Inspect the listed PIDs and stop the conflicting process manually if needed.")
-		elseif network_state.recovery_status == "recovered" then
+		elseif network_state.recovery_status == "recovered" and network_state.challenge_code ~= "authenticated" then
 			append_issue(issues, seen, "info", "issue.autoRecoverySucceeded.title", "Automatic port recovery succeeded", network_state.recovery_message, "issue.autoRecoverySucceeded.hint", "The service cleared stale listeners before binding port 61440.")
 		end
 
@@ -542,6 +523,7 @@ end
 
 local function write_json(payload)
 	local http = require "luci.http"
+	http.header("Cache-Control", "no-store")
 	http.prepare_content("application/json")
 	if json and json.stringify then
 		http.write(json.stringify(payload))
@@ -586,10 +568,7 @@ end
 local function is_valid_request_token()
 	local disp = require "luci.dispatcher"
 	local expected = trim((disp.context and disp.context.authtoken) or "")
-	if expected == "" then
-		return true
-	end
-	return get_request_token() == expected
+	return expected ~= "" and get_request_token() == expected
 end
 
 local function build_snapshot(include_logs, force_refresh)
@@ -619,6 +598,7 @@ local function build_snapshot(include_logs, force_refresh)
 		config = {
 			valid = config_state.valid,
 			missing_keys = config_state.missing_keys,
+			invalid_keys = config_state.invalid_keys,
 			warnings = config_state.warnings,
 			parsed_keys = config_state.parsed_keys,
 			non_empty_lines = config_state.non_empty_lines,
@@ -683,7 +663,8 @@ function index()
 end
 
 function status_json()
-	write_json(build_snapshot(false))
+	local http = require "luci.http"
+	write_json(build_snapshot(http.formvalue("logs") == "1"))
 end
 
 function logs_json()
@@ -722,8 +703,8 @@ function service_action()
 		message = message.text,
 		message_key = message.key,
 		status = build_snapshot(false, true),
-		error = ok and nil or message.text,
-		error_key = ok and nil or message.key
+		error = not ok and message.text or nil,
+		error_key = not ok and message.key or nil
 	})
 end
 
@@ -731,8 +712,8 @@ function render_form()
 	local http = require "luci.http"
 	local tpl = require "luci.template"
 	local fs = require "nixio.fs"
-	local sys = require "luci.sys"
 	local disp = require "luci.dispatcher"
+	http.header("Cache-Control", "no-store")
 	local token = (disp.context and disp.context.authtoken) or ""
 	local status_url = disp.build_url("admin", "services", "drcom", "status")
 	local logs_url = disp.build_url("admin", "services", "drcom", "logs")
@@ -745,6 +726,9 @@ function render_form()
 
 	if http.getenv("REQUEST_METHOD") == "POST" then
 		local action = trim(http.formvalue("service_action"))
+		if action == "save_restart" then
+			body = (http.formvalue("conf") or ""):gsub("\r\n?", "\n")
+		end
 		if not is_valid_request_token() then
 			http.status(403, "Forbidden")
 			local info = localized_message("form.requestTokenMismatch", "Request token mismatch.")
@@ -752,11 +736,12 @@ function render_form()
 			message_key = info.key
 			message_type = "error"
 		elseif action == "save_restart" then
-			body = (http.formvalue("conf") or ""):gsub("\r\n?", "\n")
-			fs.writefile(CONF_PATH, body)
-			fs.chmod(CONF_PATH, "0600")
+			local err = save_config(body)
 			invalidate_snapshot_cache()
-			if shell_ok(INIT_PATH .. " restart") then
+			if err then
+				message = err
+				message_type = "error"
+			elseif shell_ok(INIT_PATH .. " restart") then
 				local info = localized_message("form.configSavedRestarting", "Configuration saved. Service restarting (check status and logs below).")
 				message = info.text
 				message_key = info.key

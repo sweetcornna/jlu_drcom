@@ -12,7 +12,7 @@ def main() -> int:
     script_text = script.read_text(encoding="utf-8")
     makefile_text = (repo_root / "drcom" / "Makefile").read_text(encoding="utf-8")
 
-    if "+luci-lua-runtime" not in makefile_text or "Depends: libc, luci-base, luci-lua-runtime" not in script_text:
+    if "+luci-lua-runtime" not in makefile_text or "Depends: libc, libgcc1, luci-base, luci-lua-runtime" not in script_text:
         raise AssertionError("missing LuCI Lua runtime dependency")
     if 'chmod 0600 "$STAGE_DIR/etc/drcom.conf"' not in script_text:
         raise AssertionError("release package should install /etc/drcom.conf as 0600")

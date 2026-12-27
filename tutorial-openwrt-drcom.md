@@ -9,7 +9,7 @@
 
 这篇文章介绍一个更通用的方案：把 DrCOM 认证做成 OpenWrt 上的插件服务，让路由器自己完成登录、保活、日志记录和 LuCI 管理。
 
-本文介绍的项目基于 `dogcom` C 实现，适合资源受限的 OpenWrt 设备长期运行，并且带有 LuCI 页面、配置校验和基础诊断能力。
+本文介绍的项目使用 Rust 实现，兼容 `dogcom`，适合资源受限的 OpenWrt 设备长期运行，并且带有 LuCI 页面、配置校验和基础诊断能力。
 
 ## 一、这个项目能做什么
 
@@ -20,7 +20,7 @@
 - `/etc/drcom.conf` 配置文件
 - LuCI 管理页面
 - 日志查看与基础诊断
-- 启动前自动处理 UDP `61440` 端口占用问题
+- 启动前检查 UDP `61440`，仅尝试停止同一服务的残留进程
 
 也就是说，你不需要把认证放在电脑上常驻运行，而是可以直接让路由器接管。
 
@@ -48,7 +48,7 @@
 如果你准备自己维护或二次打包，目录结构可以先看一遍：
 
 - `drcom/`：OpenWrt 包源码目录。为了兼容当前仓库结构，源码目录仍然叫 `drcom/`，但 Release 安装后的包名是 `drcom_openwrt`
-- `drcom/src/`：认证程序源码
+- `drcom/src/` 包含 Rust 认证程序和单元测试
 - `drcom/files/etc/drcom.conf`：默认配置模板
 - `drcom/files/etc/init.d/drcom`：源码中的服务脚本模板，打包后会安装为 `/etc/init.d/drcom_openwrt`
 - `drcom/files/usr/lib/lua/luci/controller/drcom.lua`：LuCI 控制器
@@ -82,6 +82,12 @@ chmod 600 /etc/drcom.conf
 如果路由器上之前装过旧包名 `jludrcom` 或 `drcom`，建议先移除旧包，再安装新的 `drcom_openwrt`。
 
 ### 方式 2：作为 OpenWrt feed 使用
+
+在 Linux x86_64 构建机上先准备 Rust 工具链。首次构建需要联网下载 Cargo 锁定的依赖和标准库源码。SDK 构建使用 nightly 的 `build-std`，以覆盖缺少预编译标准库的 MIPS 等架构。
+
+```sh
+rustup toolchain install nightly-2026-12-27 --profile minimal --component rust-src
+```
 
 这里同样有一个命名差异：
 
@@ -195,7 +201,7 @@ startup_delay_seconds=60
 
 ### 大流量时容易下线怎么办
 
-吉林大学相关 C 实现提到，校园网环境下 UDP 丢包会让认证服务器收不到心跳包，从而导致客户端下线。本项目现在会对 DHCP challenge、logout、keepalive1、keepalive2 做同包超时重发：如果发送后 3 秒内没有收到回复，会最多重发 3 次，再把这一轮视为失败。登录正文包不做盲目重发，避免服务器已登录成功但成功回包丢失时，被重复登录包扰乱状态。
+DHCP challenge、keepalive1 和 keepalive2 每次最多等待 3 秒，超时最多重发 3 次。无关 UDP 包不会延长等待时间。登录正文只发送一次，登录成功后直接开始心跳。连续 6 轮心跳失败时退避再登录。停止服务时，下线 challenge 和下线正文每步最多尝试 2 次、每次 1.25 秒，为 procd 的 10 秒退出期限预留时间。
 
 因此如果日志里看到：
 

@@ -1,736 +1,567 @@
 <%+header%>
-<script type="text/javascript" src="<%=resource%>/xhr.js"></script>
 <style type="text/css">
 	.jludrcom-page {
-		--jl-system-blue: #007aff;
-		--jl-system-green: #34c759;
-		--jl-system-orange: #ff9500;
-		--jl-system-red: #ff3b30;
-		--jl-system-cyan: #32ade6;
-		--jl-bg: #f5f5f7;
-		--jl-surface-elevated: #ffffff;
-		--jl-material: rgba(255, 255, 255, 0.82);
-		--jl-material-strong: rgba(255, 255, 255, 0.94);
-		--jl-field: rgba(255, 255, 255, 0.90);
-		--jl-panel-soft: rgba(242, 244, 248, 0.82);
-		--jl-border: rgba(60, 60, 67, 0.16);
-		--jl-border-strong: rgba(60, 60, 67, 0.26);
-		--jl-text: #1d1d1f;
-		--jl-muted: rgba(29, 29, 31, 0.70);
-		--jl-ok: #248a3d;
-		--jl-warn: #a65300;
-		--jl-danger: #d70015;
-		--jl-info: #0066cc;
-		--jl-accent: var(--jl-system-blue);
-		--jl-accent-soft: rgba(0, 122, 255, 0.11);
-		--jl-ok-soft: rgba(52, 199, 89, 0.14);
-		--jl-warn-soft: rgba(255, 149, 0, 0.16);
-		--jl-danger-soft: rgba(255, 59, 48, 0.12);
-		--jl-info-soft: rgba(50, 173, 230, 0.14);
-		--jl-editor-bg: rgba(255, 255, 255, 0.96);
-		--jl-terminal: #111318;
-		--jl-terminal-text: #f5f5f7;
-		--jl-radius-page: 22px;
-		--jl-radius-panel: 18px;
-		--jl-radius-control: 12px;
-		--jl-shadow: 0 22px 54px rgba(0, 0, 0, 0.10), 0 2px 10px rgba(0, 0, 0, 0.06);
-		--jl-shadow-soft: 0 10px 28px rgba(0, 0, 0, 0.08);
-		--jl-shadow-control: 0 1px 1px rgba(0, 0, 0, 0.04), 0 6px 14px rgba(0, 0, 0, 0.06);
-		--jl-ring: rgba(0, 122, 255, 0.30);
+		--jl-bg: #ffffff;
+		--jl-group: #f7f7f8;
+		--jl-side: #fafafa;
+		--jl-fill: #ededee;
+		--jl-text: #171717;
+		--jl-muted: #626262;
+		--jl-line: #e5e5e5;
+		--jl-ink: #171717;
+		--jl-ink-hover: #353535;
+		--jl-on-ink: #ffffff;
+		--jl-accent-text: #235fbb;
+		--jl-danger: #b42327;
+		--jl-ok: #087a54;
+		--jl-warn: #8b5208;
+		--jl-info: #235fbb;
+		--jl-off: #747474;
+		--jl-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Noto Sans CJK SC", sans-serif;
+		--jl-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
 		color-scheme: light;
-		background: linear-gradient(180deg, #fbfbfd 0%, var(--jl-bg) 58%, #eef1f6 100%);
+		background: var(--jl-bg);
 		color: var(--jl-text);
-		font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
-		padding: 22px;
-		border-radius: var(--jl-radius-page);
-	}
-
-	.jludrcom-page * {
+		font: 14px/1.55 var(--jl-sans);
+		letter-spacing: normal;
+		text-align: left;
+		margin: 0 auto 24px;
+		border-radius: 16px;
 		box-sizing: border-box;
+		overflow-wrap: anywhere;
 	}
-
 	@media (prefers-color-scheme: dark) {
-		.jludrcom-page {
-			--jl-bg: #0f1115;
-			--jl-surface-elevated: #1c1c1e;
-			--jl-material: rgba(28, 28, 30, 0.78);
-			--jl-material-strong: rgba(36, 36, 38, 0.92);
-			--jl-field: rgba(44, 44, 46, 0.86);
-			--jl-panel-soft: rgba(58, 58, 60, 0.38);
-			--jl-border: rgba(235, 235, 245, 0.14);
-			--jl-border-strong: rgba(235, 235, 245, 0.24);
-			--jl-text: #f5f5f7;
-			--jl-muted: rgba(235, 235, 245, 0.72);
-			--jl-ok: #30d158;
-			--jl-warn: #ff9f0a;
-			--jl-danger: #ff453a;
-			--jl-info: #64d2ff;
-			--jl-accent: #0a84ff;
-			--jl-accent-soft: rgba(10, 132, 255, 0.18);
-			--jl-ok-soft: rgba(48, 209, 88, 0.16);
-			--jl-warn-soft: rgba(255, 159, 10, 0.16);
-			--jl-danger-soft: rgba(255, 69, 58, 0.16);
-			--jl-info-soft: rgba(100, 210, 255, 0.14);
-			--jl-editor-bg: rgba(28, 28, 30, 0.90);
-			--jl-terminal: #05060a;
-			--jl-terminal-text: #f5f5f7;
-			--jl-shadow: 0 22px 60px rgba(0, 0, 0, 0.44), 0 2px 12px rgba(0, 0, 0, 0.34);
-			--jl-shadow-soft: 0 10px 34px rgba(0, 0, 0, 0.34);
-			--jl-shadow-control: 0 1px 1px rgba(0, 0, 0, 0.28), 0 8px 18px rgba(0, 0, 0, 0.28);
-			--jl-ring: rgba(10, 132, 255, 0.36);
+		:root:not([data-darkmode="false"]) .jludrcom-page {
+			--jl-bg: #212121;
+			--jl-group: #2c2c2c;
+			--jl-side: #282828;
+			--jl-fill: #383838;
+			--jl-text: #f5f5f5;
+			--jl-muted: #b4b4b4;
+			--jl-line: #3c3c3c;
+			--jl-ink: #f5f5f5;
+			--jl-ink-hover: #e1e1e1;
+			--jl-on-ink: #151515;
+			--jl-accent-text: #9cc7ff;
+			--jl-danger: #ff9b9d;
+			--jl-ok: #64d8aa;
+			--jl-warn: #ffbd72;
+			--jl-info: #9cc7ff;
+			--jl-off: #858585;
 			color-scheme: dark;
-			background: linear-gradient(180deg, #181a20 0%, var(--jl-bg) 55%, #090a0d 100%);
 		}
 	}
-
-	.jludrcom-page h2,
-	.jludrcom-page h3 {
-		background: none !important;
-		border: 0 !important;
-		box-shadow: none !important;
-		padding: 0 !important;
+	:root[data-darkmode="true"] .jludrcom-page {
+		--jl-bg: #212121;
+		--jl-group: #2c2c2c;
+		--jl-side: #282828;
+		--jl-fill: #383838;
+		--jl-text: #f5f5f5;
+		--jl-muted: #b4b4b4;
+		--jl-line: #3c3c3c;
+		--jl-ink: #f5f5f5;
+		--jl-ink-hover: #e1e1e1;
+		--jl-on-ink: #151515;
+		--jl-accent-text: #9cc7ff;
+		--jl-danger: #ff9b9d;
+		--jl-ok: #64d8aa;
+		--jl-warn: #ffbd72;
+		--jl-info: #9cc7ff;
+		--jl-off: #858585;
+		color-scheme: dark;
 	}
 
-	.jludrcom-console-head,
-	.jludrcom-card,
-	.jludrcom-editor,
-	.jludrcom-panel,
-	.jludrcom-callout,
-	.jludrcom-config-example {
-		background: var(--jl-material);
-		border: 1px solid var(--jl-border);
-		border-radius: var(--jl-radius-panel);
-		box-shadow: var(--jl-shadow);
-	}
-
-	@supports ((-webkit-backdrop-filter: blur(18px)) or (backdrop-filter: blur(18px))) {
-		.jludrcom-console-head,
-		.jludrcom-card,
-		.jludrcom-editor,
-		.jludrcom-panel,
-		.jludrcom-callout,
-		.jludrcom-config-example,
-		.jludrcom-toolbar {
-			-webkit-backdrop-filter: blur(18px) saturate(1.35);
-			backdrop-filter: blur(18px) saturate(1.35);
-		}
-	}
-
-	.jludrcom-console-head {
-		position: relative;
-		overflow: hidden;
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 18px;
-		padding: 22px 24px;
-		margin-bottom: 18px;
-		background: linear-gradient(135deg, var(--jl-material-strong), var(--jl-material));
-	}
-
-	.jludrcom-console-head::before {
-		content: "";
-		position: absolute;
-		inset: -80px -40px auto auto;
-		width: 220px;
-		height: 220px;
-		border-radius: 999px;
-		background: radial-gradient(circle, rgba(0, 122, 255, 0.13), transparent 68%);
-		pointer-events: none;
-	}
-
-	.jludrcom-console-title {
-		flex: 1 1 auto;
+	/* Local resets for Bootstrap, Argon and the older OpenWrt themes. */
+	.jludrcom-page *, .jludrcom-page *::before, .jludrcom-page *::after { box-sizing: border-box; }
+	.jludrcom-page [hidden] { display: none !important; }
+	.jludrcom-page [data-tone="ok"] { --jl-tone: var(--jl-ok); }
+	.jludrcom-page [data-tone="warn"] { --jl-tone: var(--jl-warn); }
+	.jludrcom-page [data-tone="bad"] { --jl-tone: var(--jl-danger); }
+	.jludrcom-page [data-tone="info"], .jludrcom-page [data-tone="busy"] { --jl-tone: var(--jl-info); }
+	.jludrcom-page [data-tone="off"] { --jl-tone: var(--jl-muted); }
+	.jludrcom-page h2, .jludrcom-page h3, .jludrcom-page h4,
+	.jludrcom-page p, .jludrcom-page dl, .jludrcom-page dt, .jludrcom-page dd,
+	.jludrcom-page form, .jludrcom-page pre, .jludrcom-page ul, .jludrcom-page li {
+		float: none;
+		width: auto;
 		min-width: 0;
-	}
-
-	.jludrcom-eyebrow {
-		display: inline-flex;
-		align-items: center;
-		min-height: 22px;
-		margin-bottom: 8px;
-		padding: 0 9px;
-		border: 1px solid rgba(0, 122, 255, 0.20);
-		border-radius: 999px;
-		background: var(--jl-accent-soft);
-		color: var(--jl-accent);
-		font-size: 11px;
-		font-weight: 800;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-	}
-
-	.jludrcom-console-head h2 {
-		margin: 0 0 4px;
-		color: var(--jl-text);
-		font-size: 26px;
-		line-height: 1.12;
-		font-weight: 760;
-		letter-spacing: 0;
-		text-wrap: balance;
-	}
-
-	.jludrcom-console-head p,
-	.jludrcom-help,
-	.jludrcom-meta,
-	.jludrcom-empty,
-	.jludrcom-callout-body,
-	.jludrcom-config-example-note,
-	.jludrcom-editor-meta {
+		min-height: 0;
 		margin: 0;
-		color: var(--jl-muted);
-		line-height: 1.6;
+		padding: 0;
+		border: 0;
+		background: none;
+		box-shadow: none;
+		font: inherit;
+		letter-spacing: inherit;
+		color: inherit;
+		text-transform: none;
+		list-style: none;
 	}
-
-	.jludrcom-locale {
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-		min-width: 176px;
+	.jludrcom-page h2, .jludrcom-page h3, .jludrcom-page h4 {
+		padding: 0 !important;
+		border: none !important;
+		width: auto !important;
+		background: none !important;
+		font-weight: 600;
+		line-height: 1.4;
 	}
-
-	.jludrcom-locale-label {
-		margin-bottom: 0;
+	.jludrcom-page :focus-visible { outline: 2px solid var(--jl-accent-text); outline-offset: 2px; }
+	.jludrcom-page .jl-muted { color: var(--jl-muted); font-size: 13px; }
+	.jludrcom-page .jl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+	.jludrcom-page .jl-icon {
+		width: 18px;
+		height: 18px;
+		flex: 0 0 auto;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.5;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 	}
-
-	.jludrcom-select {
-		min-height: 38px;
-		padding: 0 12px;
-		border-radius: var(--jl-radius-control);
-		border: 1px solid var(--jl-border);
-		background: var(--jl-field);
-		color: var(--jl-text);
-		box-shadow: var(--jl-shadow-control);
-		cursor: pointer;
-		transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
-	}
-
-	.jludrcom-help code,
-	.jludrcom-callout code {
-		display: inline-block;
-		padding: 1px 6px;
-		border-radius: 6px;
-		border: 1px solid var(--jl-border);
-		background: var(--jl-panel-soft);
-		color: var(--jl-text);
-		font: 600 12px/1.5 "SF Mono", ui-monospace, Menlo, Consolas, Monaco, monospace;
-	}
-
-	.jludrcom-feedback,
-	.jludrcom-message {
-		margin: 0 0 14px;
-		padding: 11px 13px;
-		border-radius: var(--jl-radius-control);
-		border: 1px solid var(--jl-border);
-		background: var(--jl-material-strong);
-		font-weight: 650;
-	}
-
-	.jludrcom-feedback.is-ok,
-	.jludrcom-message.is-ok {
-		border-color: rgba(52, 199, 89, 0.34);
-		background: var(--jl-ok-soft);
-		color: var(--jl-ok);
-	}
-
-	.jludrcom-feedback.is-error,
-	.jludrcom-message.is-error {
-		border-color: rgba(255, 59, 48, 0.34);
-		background: var(--jl-danger-soft);
-		color: var(--jl-danger);
-	}
-
-	.jludrcom-feedback.is-pending {
-		border-color: rgba(50, 173, 230, 0.30);
-		background: var(--jl-info-soft);
-		color: var(--jl-info);
-	}
-
-	.jludrcom-status-strip,
-	.jludrcom-workspace,
-	.jludrcom-observability {
-		display: grid;
-		gap: 14px;
-		margin-bottom: 14px;
-	}
-
-	.jludrcom-status-strip {
-		grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-	}
-
-	.jludrcom-workspace {
-		grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.65fr);
-		align-items: start;
-	}
-
-	.jludrcom-observability {
-		grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-	}
-
-	.jludrcom-side-stack {
-		display: grid;
-		gap: 14px;
-	}
-
-	.jludrcom-card,
-	.jludrcom-editor,
-	.jludrcom-panel {
-		padding: 16px;
-	}
-
-	.jludrcom-status-strip .jludrcom-card {
-		position: relative;
-		overflow: hidden;
-		box-shadow: var(--jl-shadow-soft);
-		background: linear-gradient(180deg, var(--jl-material-strong), var(--jl-material));
-	}
-
-	.jludrcom-kpi h3::before {
-		content: "";
-		display: inline-block;
-		width: 8px;
-		height: 8px;
-		margin-right: 8px;
-		border-radius: 999px;
-		background: var(--jl-border-strong);
-		box-shadow: 0 0 0 4px var(--jl-panel-soft);
-		vertical-align: 1px;
-	}
-
-	.jludrcom-status-strip .jludrcom-card:nth-child(1) .jludrcom-kpi h3::before { background: var(--jl-accent); }
-	.jludrcom-status-strip .jludrcom-card:nth-child(2) .jludrcom-kpi h3::before { background: var(--jl-warn); }
-	.jludrcom-status-strip .jludrcom-card:nth-child(3) .jludrcom-kpi h3::before { background: var(--jl-info); }
-
-	.jludrcom-card h3,
-	.jludrcom-editor h3,
-	.jludrcom-panel h3 {
-		margin: 0 0 10px;
-		color: var(--jl-text);
-		font-size: 15px;
-		line-height: 1.3;
-		font-weight: 760;
-		text-wrap: balance;
-	}
-
-	.jludrcom-kpi {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
-		margin-bottom: 8px;
-	}
-
-	.jludrcom-badge {
+	.jludrcom-page button, .jludrcom-page select {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		min-height: 28px;
-		padding: 0 10px;
-		border-radius: 999px;
-		font-size: 11px;
-		font-weight: 760;
-		letter-spacing: 0.02em;
+		float: none;
+		gap: 7px;
 		border: 1px solid transparent;
+		border-radius: 999px;
+		width: auto;
+		height: auto;
+		min-width: 0;
+		min-height: 36px;
+		padding: 6px 13px;
+		margin: 0;
+		font: 500 14px/1.4 var(--jl-sans);
+		color: var(--jl-text);
+		background: transparent;
+		letter-spacing: normal;
+		text-transform: none;
+		text-shadow: none;
+		box-shadow: none;
+		cursor: pointer;
 		white-space: nowrap;
 	}
+	.jludrcom-page .jl-button > * { pointer-events: none; }
+	.jludrcom-page .jl-button { border-color: var(--jl-line); padding: 8px 18px; min-height: 40px; }
+	.jludrcom-page button:hover, .jludrcom-page select:hover { background: var(--jl-group); color: var(--jl-text); }
+	.jludrcom-page .jl-button.is-primary { background: var(--jl-ink); color: var(--jl-on-ink); border-color: transparent; }
+	.jludrcom-page .jl-button.is-primary:hover { background: var(--jl-ink-hover); }
+	.jludrcom-page .jl-button.is-danger:hover { color: var(--jl-danger); }
+	.jludrcom-page [aria-disabled="true"] { opacity: .5; cursor: default; }
 
-	.jludrcom-badge.is-running {
-		background: var(--jl-ok-soft);
-		border-color: rgba(52, 199, 89, 0.30);
-		color: var(--jl-ok);
-	}
-
-	.jludrcom-badge.is-stopped,
-	.jludrcom-badge.is-critical {
-		background: var(--jl-danger-soft);
-		border-color: rgba(255, 59, 48, 0.30);
-		color: var(--jl-danger);
-	}
-
-	.jludrcom-badge.is-warning {
-		background: var(--jl-warn-soft);
-		border-color: rgba(255, 149, 0, 0.30);
-		color: var(--jl-warn);
-	}
-
-	.jludrcom-badge.is-info {
-		background: var(--jl-info-soft);
-		border-color: rgba(50, 173, 230, 0.26);
-		color: var(--jl-info);
-	}
-
-	.jludrcom-list,
-	.jludrcom-error-list {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-	}
-
-	.jludrcom-list li,
-	.jludrcom-error-list li {
-		padding: 8px 0;
-		border-top: 1px solid var(--jl-border);
-	}
-
-	.jludrcom-list li:first-child,
-	.jludrcom-error-list li:first-child {
-		border-top: 0;
-		padding-top: 0;
-	}
-
-	.jludrcom-key {
-		display: block;
-		margin-bottom: 2px;
-		color: var(--jl-muted);
-		font-size: 11px;
-		font-weight: 760;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-	}
-
-	.jludrcom-value {
-		display: block;
-		color: var(--jl-text);
-		line-height: 1.45;
-		font-weight: 640;
-		word-break: break-word;
-	}
-
-	.jludrcom-callout {
-		padding: 16px;
-		box-shadow: none;
-		background: linear-gradient(180deg, var(--jl-material-strong), var(--jl-panel-soft));
-	}
-
-	.jludrcom-callout-title {
-		display: block;
-		margin-bottom: 6px;
-		color: var(--jl-text);
-		font-size: 14px;
-		font-weight: 760;
-	}
-
-	.jludrcom-toolbar {
-		position: sticky;
-		top: 10px;
-		z-index: 5;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
-		margin-bottom: 14px;
-		padding: 10px;
-		border: 1px solid var(--jl-border);
-		border-radius: var(--jl-radius-panel);
-		background: var(--jl-material-strong);
-		box-shadow: var(--jl-shadow-soft);
-	}
-
-	.jludrcom-button,
-	.jludrcom-toggle,
-	.jludrcom-refresh {
-		min-height: 36px;
-		padding: 0 14px;
-		border-radius: var(--jl-radius-control);
-		border: 1px solid var(--jl-border);
-		background: var(--jl-field);
-		color: var(--jl-text);
-		box-shadow: var(--jl-shadow-control);
-		font-weight: 680;
-		cursor: pointer;
-		transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
-	}
-
-	.jludrcom-select:hover,
-	.jludrcom-select:focus,
-	.jludrcom-button:hover,
-	.jludrcom-button:focus,
-	.jludrcom-toggle:hover,
-	.jludrcom-toggle:focus,
-	.jludrcom-refresh:hover,
-	.jludrcom-refresh:focus {
-		border-color: rgba(37, 99, 235, 0.55);
-		background: var(--jl-material-strong);
-		box-shadow: 0 0 0 4px var(--jl-ring);
-	}
-
-	.jludrcom-button:hover,
-	.jludrcom-toggle:hover,
-	.jludrcom-refresh:hover {
-		transform: translateY(-1px);
-	}
-
-	.jludrcom-button[disabled],
-	.jludrcom-toggle[disabled],
-	.jludrcom-refresh[disabled] {
-		opacity: 0.68;
-		cursor: wait;
-		box-shadow: none;
-	}
-
-	.jludrcom-button.cbi-button-apply {
-		background: linear-gradient(180deg, #0a84ff, var(--jl-accent));
-		border-color: rgba(0, 102, 204, 0.72);
-		color: #ffffff;
-		box-shadow: 0 10px 22px rgba(0, 122, 255, 0.24);
-	}
-
-	.jludrcom-button.is-danger {
-		background: var(--jl-danger-soft);
-		border-color: rgba(255, 59, 48, 0.28);
-		color: var(--jl-danger);
-		box-shadow: none;
-	}
-
-	.jludrcom-button.cbi-button-apply:hover,
-	.jludrcom-button.cbi-button-apply:focus {
-		background: var(--jl-accent);
-		color: #ffffff;
-	}
-
-	.jludrcom-panel-head {
+	/* Keep the firmware's main navigation. These tabs only switch the DrCOM view. */
+	.jludrcom-page .jl-bar, .jludrcom-page .jl-brand, .jludrcom-page .jl-tools,
+	.jludrcom-page .jl-buttons, .jludrcom-page .jl-tabs, .jludrcom-page .jl-tab,
+	.jludrcom-page .jl-head, .jludrcom-page .jl-field, .jludrcom-page .jl-refreshbar {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
-		margin-bottom: 10px;
+		gap: 10px;
 	}
-
-	.jludrcom-panel-tools {
+	.jludrcom-page .jl-bar { justify-content: space-between; padding: 14px 20px; }
+	.jludrcom-page .jl-brand { gap: 10px; }
+	.jludrcom-page .jl-brand h2 { font-size: 20px; letter-spacing: -.65px; }
+	.jludrcom-page .jl-brand .jl-icon { width: 25px; height: 25px; stroke-width: 1.7; }
+	.jludrcom-page .jl-tools { gap: 2px; }
+	.jludrcom-page .jl-tools button { width: 36px; padding: 0; }
+	.jludrcom-page .jl-tools .jl-icon { width: 19px; height: 19px; }
+	.jludrcom-page .jl-language { display: flex; align-items: center; margin: 0; padding: 0; width: auto; float: none; }
+	.jludrcom-page .jl-language select { padding: 5px 6px; font-size: 13px; appearance: auto; }
+	.jludrcom-page .jl-switcher {
 		display: flex;
 		align-items: center;
-		gap: 8px;
-		flex-wrap: wrap;
+		gap: 2px;
+		width: fit-content;
+		max-width: 100%;
+		margin: 0 auto;
+		padding: 4px;
+		border-radius: 30px;
+		background: var(--jl-group);
 	}
-
-	.jludrcom-issue-head {
-		margin-top: 12px;
-	}
-
-	#conf {
-		width: 100%;
-		min-height: 468px;
-		padding: 14px;
-		box-sizing: border-box;
-		border-radius: var(--jl-radius-control);
-		border: 1px solid var(--jl-border);
-		background: var(--jl-editor-bg);
-		color: var(--jl-text);
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), var(--jl-shadow-control);
-		font: 14px/1.6 "SF Mono", ui-monospace, Menlo, Consolas, Monaco, monospace;
-	}
-
-	#conf:focus,
-	#conf:hover,
-	.jludrcom-select:focus,
-	.jludrcom-toggle:focus,
-	.jludrcom-refresh:focus,
-	.jludrcom-button:focus {
-		outline: 2px solid var(--jl-ring);
-		outline-offset: 2px;
-	}
-
-	.jludrcom-editor-meta {
-		margin-top: 10px;
-		font-size: 12px;
-	}
-
-	.jludrcom-config-example {
-		padding: 14px;
-		box-shadow: none;
-		background: linear-gradient(180deg, var(--jl-material-strong), var(--jl-material));
-	}
-
-	.jludrcom-config-example-head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 8px 12px;
-		margin-bottom: 8px;
-	}
-
-	.jludrcom-config-example-note {
-		font-size: 12px;
-	}
-
-	.jludrcom-config-example-code {
-		margin: 0;
-		padding: 12px;
-		border-radius: var(--jl-radius-control);
-		border: 1px solid var(--jl-border);
-		background: var(--jl-terminal);
-		color: var(--jl-terminal-text);
-		overflow: auto;
-		white-space: pre-wrap;
-		word-break: break-word;
-		font: 12px/1.6 "SF Mono", ui-monospace, Menlo, Consolas, Monaco, monospace;
-	}
-
-	#jludrcom-log-output {
-		margin: 0;
-		padding: 12px;
-		min-height: 320px;
-		max-height: 520px;
-		overflow: auto;
-		border-radius: var(--jl-radius-control);
-		border: 1px solid rgba(235, 235, 245, 0.12);
-		background: var(--jl-terminal);
-		color: var(--jl-terminal-text);
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-		white-space: pre-wrap;
-		word-break: break-word;
-		font: 13px/1.55 "SF Mono", ui-monospace, Menlo, Consolas, Monaco, monospace;
-	}
-
-	.jludrcom-error-title {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		margin-bottom: 6px;
+	.jludrcom-page .jl-switcher button { padding: 6px 18px; color: var(--jl-muted); }
+	.jludrcom-page .jl-switcher button:hover { background: var(--jl-fill); }
+	.jludrcom-page .jl-switcher [aria-selected="true"] {
+		background: var(--jl-bg);
 		color: var(--jl-text);
 		font-weight: 600;
+		box-shadow: 0 1px 4px rgba(0,0,0,.12);
+	}
+	.jludrcom-page .jl-switcher .is-dirty::after {
+		content: ""; width: 6px; height: 6px; background: var(--jl-info); border-radius: 50%;
+	}
+	.jludrcom-page .jl-body { max-width: 788px; padding: 0 32px 28px; margin: 0 auto; }
+	.jludrcom-page .jl-view { padding-top: 28px; }
+	.jludrcom-page .jl-message, .jludrcom-page .jl-feedback:not(:empty) {
+		padding: 10px 14px;
+		border-radius: 12px;
+		margin-top: 12px;
+		color: var(--jl-tone, var(--jl-muted));
+		background: var(--jl-group);
+	}
+	.jludrcom-page .jl-state { text-align: center; padding: 14px 0 28px; }
+	.jludrcom-page .jl-heading { display: flex; justify-content: center; align-items: center; gap: 12px; }
+	.jludrcom-page .jl-headline { font-size: 29px; font-weight: 600; line-height: 1.3; letter-spacing: -.5px; }
+	.jludrcom-page .jl-signal {
+		flex: 0 0 11px;
+		height: 11px;
+		background: var(--jl-tone, var(--jl-muted));
+		border-radius: 50%;
+		box-shadow: 0 0 0 5px var(--jl-group);
+	}
+	.jludrcom-page .jl-signal[data-tone="ok"] { background: #10a37f; box-shadow: 0 0 0 5px rgba(16,163,127,.12); }
+	.jludrcom-page .jl-state .jl-muted { margin-top: 8px; font-size: 14px; }
+	.jludrcom-page .jl-buttons { margin-top: 20px; justify-content: center; flex-wrap: wrap; }
+	.jludrcom-page .jl-buttons .jl-icon { width: 16px; height: 16px; }
+
+	/* Native summary rows keep the full diagnostics available without a second sidebar. */
+	.jludrcom-page .jl-field {
+		width: 100%;
+		min-height: 59px;
+		padding: 12px 2px;
+		border-top: 1px solid var(--jl-line);
+		color: var(--jl-text);
+		font: 500 15px/1.5 var(--jl-sans);
+		text-align: left;
+		list-style: none;
+	}
+	.jludrcom-page summary.jl-field { cursor: pointer; }
+	.jludrcom-page summary.jl-field::-webkit-details-marker { display: none; }
+	.jludrcom-page summary.jl-field::after {
+		content: "";
+		width: 7px;
+		height: 7px;
+		border: solid var(--jl-muted);
+		border-width: 0 1.5px 1.5px 0;
+		transform: rotate(45deg);
+		margin: -3px 6px 0 4px;
+		flex: 0 0 auto;
+	}
+	.jludrcom-page details[open] > summary.jl-field::after { transform: rotate(225deg); margin-top: 4px; }
+	.jludrcom-page .jl-field > .jl-icon { width: 20px; height: 20px; margin-right: 3px; }
+	.jludrcom-page .jl-field .jl-end { margin-left: auto; color: var(--jl-muted); font-weight: 400; font-size: 14px; text-align: right; }
+	.jludrcom-page .jl-field .jl-end[data-tone] { color: var(--jl-tone); }
+	.jludrcom-page .jl-switch {
+		position: relative;
+		margin-left: auto;
+		padding: 0;
+		min-height: 24px;
+		height: 24px;
+		width: 42px;
+		flex: 0 0 42px;
+		background: var(--jl-off);
+		border: none;
+	}
+	.jludrcom-page .jl-switch[aria-checked="true"] { background: #028a68; }
+	.jludrcom-page .jl-switch::before {
+		content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px;
+		border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.14);
+	}
+	.jludrcom-page .jl-switch::after { content: ""; position: absolute; left: 0; right: 0; top: -10px; bottom: -10px; }
+	.jludrcom-page .jl-switch[aria-checked="true"]::before { transform: translateX(18px); }
+	.jludrcom-page .jl-rows { padding: 0 2px 12px 34px; }
+	.jludrcom-page .jl-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 7px 0; }
+	.jludrcom-page .jl-row dt { color: var(--jl-muted); }
+	.jludrcom-page .jl-row dd { flex: 1 1 45%; text-align: right; overflow-wrap: anywhere; }
+	.jludrcom-page .jl-row dd[data-tone] { color: var(--jl-tone); }
+	.jludrcom-page .jl-row .jl-detail { flex: 1 0 100%; color: var(--jl-muted); font-size: 12px; }
+	.jludrcom-page .jl-detail:empty { display: none; }
+	.jludrcom-page .jl-issue { display: flex; gap: 12px; padding: 6px 2px 16px; }
+	.jludrcom-page .jl-mark { flex: 0 0 22px; font-weight: 600; color: var(--jl-tone); text-align: center; }
+	.jludrcom-page .jl-issue-body { flex: 1; min-width: 0; }
+	.jludrcom-page .jl-issue-title { color: var(--jl-tone); font-weight: 600; }
+	.jludrcom-page .jl-issue-title span { margin-left: 8px; }
+	.jludrcom-page .jl-issue-hint { margin: 4px 0; }
+	.jludrcom-page .jl-raw { color: var(--jl-muted); font: 12px/1.65 var(--jl-mono); overflow-wrap: anywhere; white-space: pre-wrap; }
+	.jludrcom-page .jl-refreshbar { border-top: 1px solid var(--jl-line); justify-content: space-between; flex-wrap: wrap; padding: 14px 0 0; }
+	.jludrcom-page .jl-refreshbar button { color: var(--jl-muted); font-size: 13px; min-height: 32px; padding: 4px 8px; }
+	.jludrcom-page .jl-refreshbar time { font-variant-numeric: tabular-nums; }
+
+	/* Native editor and plain text log. */
+	.jludrcom-page .jl-editor, .jludrcom-page .jl-log-pane {
+		border: 1px solid var(--jl-line);
+		background: var(--jl-group);
+		border-radius: 18px;
+		overflow: hidden;
+	}
+	.jludrcom-page .jl-tabs, .jludrcom-page .jl-head {
+		padding: 15px 18px;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		border-bottom: 1px solid var(--jl-line);
+	}
+	.jludrcom-page .jl-path, .jludrcom-page .jl-head .jl-raw { color: var(--jl-muted); font: 12px var(--jl-mono); margin-left: auto; }
+	.jludrcom-page .jl-code {
+		position: relative;
+		display: grid;
+		flex: 1 1 auto;
+		font: 13px/22px var(--jl-mono);
 	}
 
-	.jludrcom-error-line,
-	.jludrcom-error-hint {
-		display: block;
+	/* The native textarea owns focus, selection, IME and form submission. */
+	.jludrcom-page .jl-syntax {
+		display: none;
+		position: absolute;
+		top: 0;
+		left: 46px;
+		padding: 12px 16px 12px 12px;
+		background: var(--jl-group);
+		overflow: hidden;
+		white-space: pre;
+		font: inherit;
+		letter-spacing: normal;
+		pointer-events: none;
+	}
+	.jludrcom-page .jl-syntax .jl-comment { color: var(--jl-muted); }
+	.jludrcom-page .jl-syntax .jl-key { color: var(--jl-info); }
+	.jludrcom-page .jl-syntax .jl-string { color: var(--jl-ok); }
+	.jludrcom-page .jl-syntax .jl-value { color: var(--jl-accent-text); }
+	@media (forced-colors: none) {
+		.jludrcom-page #conf:not(:focus) + .jl-syntax:not(:empty) { display: block; }
+	}
+
+	/* Line numbers, filled in by the script and kept above text that scrolls sideways. */
+	.jludrcom-page .jl-gutter {
+		position: absolute;
+		z-index: 1;
+		top: 0;
+		bottom: 0;
+		left: 0;
+		width: 46px;
+		overflow: hidden;
+		padding: 12px 10px 12px 0;
+		background: var(--jl-group);
 		color: var(--jl-muted);
-		line-height: 1.55;
-		word-break: break-word;
+		text-align: right;
+		white-space: pre;
+		pointer-events: none;
 	}
 
-	@media (max-width: 960px) {
-		.jludrcom-console-head {
-			flex-direction: column;
-			align-items: stretch;
-			padding: 18px;
-		}
+	.jludrcom-page .jl-gutter:empty { display: none; }
 
-		.jludrcom-locale {
-			width: 100%;
-		}
-
-		.jludrcom-workspace,
-		.jludrcom-observability {
-			grid-template-columns: 1fr;
-		}
+	.jludrcom-page #conf {
+		display: block;
+		float: none;
+		width: 100%;
+		max-width: none;
+		height: auto;
+		min-height: 300px;
+		margin: 0;
+		padding: 12px 16px 12px 58px;
+		overflow: auto;
+		border: 0;
+		border-radius: 0;
+		background: transparent;
+		box-shadow: none;
+		color: var(--jl-text);
+		font: inherit;
+		letter-spacing: normal;
+		text-align: left;
+		white-space: pre;
+		resize: vertical;
 	}
 
-	@media (prefers-reduced-motion: reduce) {
-		.jludrcom-button,
-		.jludrcom-toggle,
-		.jludrcom-refresh {
-			transition: none;
-		}
+	.jludrcom-page .jl-gutter:empty + #conf { padding-left: 16px; }
 
-		.jludrcom-button:hover,
-		.jludrcom-toggle:hover,
-		.jludrcom-refresh:hover {
-			transform: none;
-		}
+	/* The gutter would cover part of the outline, so the frame draws the focus ring. */
+	.jludrcom-page #conf:focus { outline: 0; }
+
+	.jludrcom-page .jl-code:focus-within::after {
+		content: "";
+		position: absolute;
+		z-index: 2;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		border: 2px solid var(--jl-accent-text);
+		pointer-events: none;
+	}
+
+
+	.jludrcom-page .jl-editor-foot {
+		padding: 14px 18px;
+		border-top: 1px solid var(--jl-line);
+		background: var(--jl-bg);
+		display: flex;
+		gap: 10px;
+		align-items: center;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+	}
+	.jludrcom-page .jl-editor-help { flex: 1 1 250px; }
+	.jludrcom-page .jl-editor-state { color: var(--jl-muted); font-size: 12px; }
+	.jludrcom-page .jl-editor-state:empty { display: none; }
+	.jludrcom-page .jl-guide { margin: 22px 0; }
+	.jludrcom-page .jl-guide > div { margin: 14px 0; }
+	.jludrcom-page .jl-guide summary { cursor: pointer; font-weight: 500; }
+	.jludrcom-page .jl-guide p { margin-top: 6px; }
+	.jludrcom-page .jl-guide pre { margin-top: 10px; border-radius: 14px; padding: 16px; background: var(--jl-group); }
+	.jludrcom-page .jl-log { padding: 16px 18px; color: var(--jl-text); min-height: 260px; max-height: 56vh; max-width: 100%; overflow: auto; }
+	.jludrcom-page .jl-log:focus { outline-offset: -3px; }
+	@media (min-width: 960px) {
+		.jludrcom-page .jl-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+		.jludrcom-page .jl-tools { justify-self: end; }
+		.jludrcom-page .jl-switcher { grid-column: 2; grid-row: 1; }
+	}
+	@media (max-width: 959px) {
+		.jludrcom-page .jl-bar { flex-wrap: wrap; }
+		.jludrcom-page .jl-switcher { order: 3; }
+		.jludrcom-page .jl-brand { flex: 1 0 50%; }
+		.jludrcom-page .jl-tools { flex: 1 1 45%; justify-content: flex-end; }
+	}
+	@media (max-width: 600px) {
+		.jludrcom-page .jl-bar { gap: 14px 0; padding: 12px 12px 6px; }
+		.jludrcom-page .jl-brand { flex: 1 1 auto; gap: 6px; }
+		.jludrcom-page .jl-brand .jl-muted, .jludrcom-page .jl-language .jl-icon { display: none; }
+		.jludrcom-page .jl-tools { flex: 0 0 auto; }
+		.jludrcom-page .jl-switcher { flex: 1 0 100%; }
+		.jludrcom-page .jl-switcher button { flex: 1 1 0; font-size: 13px; padding: 7px 4px; }
+		.jludrcom-page .jl-switcher .jl-icon { display: none; }
+		.jludrcom-page .jl-body { padding: 0 16px 18px; }
+		.jludrcom-page .jl-view { padding-top: 16px; }
+		.jludrcom-page .jl-state { padding: 13px 0 24px; }
+		.jludrcom-page .jl-headline { font-size: 24px; }
+		.jludrcom-page .jl-state .jl-muted, .jludrcom-page .jl-field .jl-end { font-size: 13px; }
+		.jludrcom-page .jl-field { min-height: 56px; font-size: 14px; gap: 7px; }
+		.jludrcom-page .jl-rows { padding-left: 0; font-size: 13px; }
+		.jludrcom-page .jl-refreshbar { gap: 4px; }
+		.jludrcom-page .jl-refreshbar .jl-muted, .jludrcom-page .jl-refreshbar button { font-size: 12px; }
+		.jludrcom-page .jl-refreshbar button { padding: 3px 0; }
+		.jludrcom-page .jl-tabs, .jludrcom-page .jl-head, .jludrcom-page .jl-editor-foot { padding: 11px 12px; }
+		.jludrcom-page .jl-editor-foot .jl-button { width: 100%; }
+	}
+	@media (pointer: coarse) {
+		.jludrcom-page .jl-button, .jludrcom-page .jl-switcher button { min-height: 44px; }
+		.jludrcom-page .jl-code { font-size: 16px; line-height: 25px; }
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.jludrcom-page button { transition: background-color .15s ease; }
+		.jludrcom-page .jl-switch::before { transition: transform .15s ease; }
 	}
 </style>
 
-<div class="jludrcom-page" data-theme-mode="system">
-	<header class="jludrcom-console-head">
-		<div class="jludrcom-console-title">
-			<span class="jludrcom-eyebrow">DrCOM OpenWrt</span>
-			<h2 data-i18n="page_title"><%:Authentication console%></h2>
-			<p data-i18n="page_subtitle"><%:Status, configuration, and logs for campus network access.%></p>
+<div class="jludrcom-page" id="jludrcom-root" lang="en" data-status-url="<%=pcdata(status_url)%>" data-logs-url="<%=pcdata(logs_url)%>" data-service-url="<%=pcdata(service_url)%>" data-token="<%=pcdata(token)%>">
+	<div class="jl-bar">
+		<div class="jl-brand">
+			<svg class="jl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 14.5a4.2 4.2 0 0 0 6 0l4-4a4.24 4.24 0 0 0-6-6l-2.1 2.1M14.5 9.5a4.2 4.2 0 0 0-6 0l-4 4a4.24 4.24 0 0 0 6 6l2.1-2.1" /></svg>
+			<h2>DrCOM</h2>
+			<span class="jl-muted" data-i18n="page_title">Campus network sign-in</span>
 		</div>
-		<label class="jludrcom-locale" for="jludrcom-language">
-			<span class="jludrcom-key jludrcom-locale-label" data-i18n="language_label">Language</span>
-			<select id="jludrcom-language" class="jludrcom-select">
-				<option value="en" data-i18n="language_option_en">English</option>
-				<option value="zh-CN" data-i18n="language_option_zh">简体中文</option>
-			</select>
-		</label>
-	</header>
-
-	<% if message then %>
-		<div id="jludrcom-form-message" data-message-key="<%=message_key or ""%>" class="jludrcom-message <% if message_type == "error" then %>is-error<% else %>is-ok<% end %>"><%=message%></div>
-	<% end %>
-	<div id="jludrcom-feedback" class="jludrcom-feedback is-pending" data-i18n="feedback_loading"><%:Loading status, logs, and diagnostics...%></div>
-
-	<section class="jludrcom-status-strip">
-		<div class="jludrcom-card">
-			<div class="jludrcom-kpi">
-				<h3 data-i18n="current_status"><%:Current Status%></h3>
-				<span id="jludrcom-service-state" class="jludrcom-badge is-warning" data-i18n="checking"><%:Checking%></span>
-			</div>
-			<ul class="jludrcom-list">
-				<li><span class="jludrcom-key" data-i18n="process_id"><%:Process ID%></span><span id="jludrcom-service-pid" class="jludrcom-value">-</span></li>
-				<li><span class="jludrcom-key" data-i18n="autostart"><%:Autostart%></span><span id="jludrcom-service-enabled" class="jludrcom-value">-</span></li>
-				<li><span class="jludrcom-key" data-i18n="log_source"><%:Log Source%></span><span id="jludrcom-log-source" class="jludrcom-value"><%=log_path%></span></li>
-				<li><span class="jludrcom-key" data-i18n="last_refresh"><%:Last Refresh%></span><span id="jludrcom-updated-at" class="jludrcom-value">-</span></li>
-			</ul>
+		<div class="jl-switcher" role="tablist" aria-label="DrCOM" hidden>
+			<button type="button" role="tab" id="jl-tab-overview" aria-controls="jl-panel-overview"><svg class="jl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h6v7H4zM14 4h6v4h-6zM4 15h6v5H4zM14 12h6v8h-6z" /></svg><span data-i18n="overview_tab">Overview</span></button>
+			<button type="button" role="tab" id="jl-tab-config" aria-controls="jl-panel-config"><svg class="jl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M13 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0" /></svg><span data-i18n="configuration">Configuration</span></button>
+			<button type="button" role="tab" id="jl-tab-logs" aria-controls="jl-panel-logs"><svg class="jl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM7 9l3 3-3 3M13 15h4" /></svg><span data-i18n="logs_tab">Logs</span></button>
 		</div>
-
-		<div class="jludrcom-card">
-			<div class="jludrcom-kpi">
-				<h3 data-i18n="config_health"><%:Config Health%></h3>
-				<span id="jludrcom-config-state" class="jludrcom-badge is-warning" data-i18n="checking"><%:Checking%></span>
-			</div>
-			<ul class="jludrcom-list">
-				<li><span class="jludrcom-key" data-i18n="missing_keys"><%:Missing Keys%></span><span id="jludrcom-config-missing" class="jludrcom-value">-</span></li>
-				<li><span class="jludrcom-key" data-i18n="warnings"><%:Warnings%></span><span id="jludrcom-config-warnings" class="jludrcom-value">-</span></li>
-				<li><span class="jludrcom-key" data-i18n="parsed_keys"><%:Parsed Keys%></span><span id="jludrcom-config-count" class="jludrcom-value">-</span></li>
-				<li><span class="jludrcom-key" data-i18n="config_path"><%:Config Path%></span><span class="jludrcom-value"><%=conf_path%></span></li>
-			</ul>
+		<div class="jl-tools">
+			<button type="button" id="jludrcom-refresh-all" aria-label="Refresh" data-i18n-label="refresh_now"><svg class="jl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 10a8 8 0 1 0-1.8 7M20 4v6h-6" /></svg></button>
+			<label class="jl-language" for="jludrcom-language">
+				<svg class="jl-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.5" /><path d="M2.5 8h11M8 2.5c3.4 3.4 3.4 7.6 0 11M8 2.5c-3.4 3.4-3.4 7.6 0 11" /></svg>
+				<span class="jl-sr" data-i18n="language_label">Language</span>
+				<select id="jludrcom-language" class="jl-select">
+					<option value="en" lang="en">English</option>
+					<option value="zh-CN" lang="zh-CN">简体中文</option>
+				</select></label>
 		</div>
-
-		<div class="jludrcom-card">
-			<div class="jludrcom-kpi">
-				<h3 data-i18n="network_status"><%:Network Status%></h3>
-				<span id="jludrcom-network-state" class="jludrcom-badge is-info" data-i18n="loading"><%:Loading%></span>
-			</div>
-			<ul class="jludrcom-list">
-				<li><span class="jludrcom-key" data-i18n="bind_port"><%:Bind Port%></span><span id="jludrcom-network-bind" class="jludrcom-value">-</span></li>
-				<li><span class="jludrcom-key" data-i18n="upstream_path"><%:Upstream Path%></span><span id="jludrcom-network-route" class="jludrcom-value">-</span></li>
-				<li><span class="jludrcom-key" data-i18n="configured_host_ip"><%:Configured host_ip / Active src%></span><span id="jludrcom-network-host-ip" class="jludrcom-value">-</span></li>
-				<li><span class="jludrcom-key" data-i18n="challenge_state"><%:Challenge State%></span><span id="jludrcom-network-challenge" class="jludrcom-value">-</span></li>
-				<li><span class="jludrcom-key" data-i18n="port_owners"><%:Port Owners / PIDs%></span><span id="jludrcom-network-port-owners" class="jludrcom-value">-</span></li>
-				<li><span class="jludrcom-key" data-i18n="auto_recovery"><%:Auto Recovery%></span><span id="jludrcom-network-recovery" class="jludrcom-value">-</span></li>
-			</ul>
-		</div>
-	</section>
-
-	<div class="jludrcom-toolbar">
-		<button type="button" class="jludrcom-button" data-service-action="start" data-i18n="start_service"><%:Start Service%></button>
-		<button type="button" class="jludrcom-button cbi-button-apply" data-service-action="restart" data-i18n="restart_service"><%:Restart Service%></button>
-		<button type="button" class="jludrcom-button is-danger" data-service-action="stop" data-i18n="stop_service"><%:Stop Service%></button>
-		<button type="button" id="jludrcom-toggle-autostart" class="jludrcom-button" data-i18n="enable_autostart"><%:Enable Autostart%></button>
-		<button type="button" id="jludrcom-refresh-all" class="jludrcom-refresh" data-i18n="refresh_now"><%:Refresh Now%></button>
-		<button type="button" id="jludrcom-toggle-refresh" class="jludrcom-toggle"><%:Pause Auto Refresh%></button>
 	</div>
-
-	<div class="jludrcom-workspace">
-		<section class="jludrcom-editor">
-			<h3 data-i18n="config_editor"><%:Config Editor%></h3>
-			<p class="jludrcom-help" data-i18n="config_editor_help"><%:Use dogcom-style key = value lines. Keep username, password, mac, and host_ip aligned with campus binding.%></p>
-			<form method="post" action="">
-				<input type="hidden" name="token" value="<%=token%>" />
-				<textarea id="conf" name="conf" rows="20"><%=conf%></textarea>
-				<div class="cbi-page-actions" style="margin-top: 12px;">
-					<button type="submit" name="service_action" value="save_restart" class="jludrcom-button cbi-button-apply" data-i18n="save_restart"><%:Save & Restart%></button>
+	<div class="jl-body">
+		<% if message then %>
+	<p id="jludrcom-form-message" class="jl-message" role="status" data-tone="<%=pcdata(message_type == "error" and "bad" or "ok")%>" data-message-key="<%=pcdata(message_key or "")%>"><%=pcdata(message)%></p>
+	<% end %>
+	<noscript><p class="jl-message" data-tone="warn">Live status and service controls need JavaScript. You can still edit and save the configuration. / 实时状态和服务控制需要 JavaScript，仍可编辑并保存配置。</p></noscript>
+		<p id="jludrcom-feedback" class="jl-feedback" role="status"></p>
+		<section id="jl-panel-overview" class="jl-view" role="tabpanel" aria-labelledby="jl-tab-overview">
+			<div class="jl-state">
+				<div class="jl-heading" role="status">
+					<span id="jludrcom-glyph" class="jl-signal" aria-hidden="true"></span>
+					<h3 id="jludrcom-headline" class="jl-headline">Checking status…</h3>
 				</div>
-			</form>
-			<p class="jludrcom-editor-meta"><span data-i18n="debug_flow_label"><%:Recommended debug flow:%></span> <span data-i18n="debug_flow_steps"><%:stop service -> run in foreground -> observe live logs -> fix config -> restart service.%></span></p>
-		</section>
-
-		<aside class="jludrcom-side-stack">
-			<div class="jludrcom-callout">
-				<span class="jludrcom-callout-title" data-i18n="campus_network_tip_title"><%:Campus network note%></span>
-				<p class="jludrcom-callout-body" data-i18n="campus_network_tip_body"><%:Some schools require the WAN side to use a static IP configuration before DrCOM authentication. If the challenge stage keeps retrying without a reply, verify whether your campus requires manually assigned IP, gateway, and DNS settings first.%></p>
+				<p id="jludrcom-headline-detail" class="jl-muted"></p>
+				<div class="jl-buttons" role="group" aria-label="Service controls" data-i18n-label="service_controls">
+					<button type="button" class="jl-button" data-service-action="start"><svg class="jl-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 3.2v9.6L12.5 8z" /></svg><span data-i18n="start">Start</span></button>
+					<button type="button" class="jl-button" data-service-action="restart"><svg class="jl-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.3 6.2A5 5 0 1 1 3.5 10.2M3 2.8v3.5h3.5" /></svg><span data-i18n="restart">Restart</span></button>
+					<button type="button" class="jl-button is-danger" data-service-action="stop"><svg class="jl-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="4" y="4" width="8" height="8" rx="1" /></svg><span data-i18n="stop">Stop</span></button>
+				</div>
 			</div>
-
-			<div class="jludrcom-config-example">
-				<div class="jludrcom-config-example-head">
-					<span class="jludrcom-callout-title">Reference Sample / 参考样例</span>
-					<span class="jludrcom-config-example-note">Replace username, password, mac, and host_ip with your own campus values. If the campus binds a physical MAC, use that bound MAC here. / 请将 username、password、mac、host_ip 替换为你自己的校园网参数；如果学校绑定了物理 MAC，这里必须填写绑定后的那个 MAC。</span>
+			<div class="jl-field">
+				<svg class="jl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v8M7.2 5.8a8.4 8.4 0 1 0 9.6 0" /></svg>
+				<span id="jludrcom-autostart-label" data-i18n="autostart">Start at boot</span>
+				<button type="button" id="jludrcom-toggle-autostart" class="jl-switch" role="switch" aria-checked="false" aria-disabled="true" aria-labelledby="jludrcom-autostart-label"></button>
+			</div>
+			<div class="jl-field">
+				<svg class="jl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h4l3-8 4 16 3-8h4" /></svg>
+				<span data-i18n="diagnostics">Diagnostics</span>
+				<span id="jludrcom-error-state" class="jl-end">–</span>
+			</div>
+			<ul id="jludrcom-error-list" role="list"></ul>
+			<div class="jl-field">
+				<svg class="jl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h14q2 0 2 2v3q0 2-2 2H5q-2 0-2-2V6q0-2 2-2zM5 13h14q2 0 2 2v3q0 2-2 2H5q-2 0-2-2v-3q0-2 2-2zM7 7.5h.5M7 16.5h.5" /></svg>
+				<span data-i18n="server">Server</span>
+				<span id="jludrcom-network-server" class="jl-end">–</span>
+			</div>
+			<details>
+				<summary class="jl-field">
+				<svg class="jl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M3 12h18M12 3c5 4.8 5 13.2 0 18-5-4.8-5-13.2 0-18" /></svg>
+				<span data-i18n="network">Network</span>
+				<span id="jludrcom-current-ip" class="jl-end">–</span>
+			</summary>
+				<dl class="jl-rows is-mono">
+				<div class="jl-row"><dt data-i18n="server_reply">Server reply</dt><dd id="jludrcom-network-challenge">–</dd><dd id="jludrcom-network-challenge-detail" class="jl-detail jl-raw"></dd></div>
+				<div class="jl-row"><dt data-i18n="route">Route</dt><dd id="jludrcom-network-route">–</dd><dd id="jludrcom-network-route-detail" class="jl-detail jl-raw"></dd></div>
+				<div class="jl-row"><dt>host_ip</dt><dd id="jludrcom-network-host-ip">–</dd><dd id="jludrcom-network-host-ip-detail" class="jl-detail"></dd></div>
+				<div class="jl-row"><dt>WAN</dt><dd id="jludrcom-network-wan">–</dd></div>
+				<div class="jl-row"><dt data-i18n="local_port">Local port</dt><dd id="jludrcom-network-bind">–</dd></div>
+				<div class="jl-row"><dt data-i18n="port_owners">Port used by</dt><dd id="jludrcom-network-port-owners">–</dd><dd id="jludrcom-network-port-owners-detail" class="jl-detail jl-raw"></dd></div>
+				<div class="jl-row"><dt data-i18n="auto_recovery">Port recovery</dt><dd id="jludrcom-network-recovery">–</dd><dd id="jludrcom-network-recovery-detail" class="jl-detail"></dd></div></dl>
+			</details>
+			<details>
+				<summary class="jl-field">
+				<svg class="jl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4zM9 9h6v6H9zM9 2v2m6-2v2M2 9h2m-2 6h2M9 20v2m6-2v2m5-13h2m-2 6h2" /></svg>
+				<span data-i18n="service_config">Service details</span>
+				<span id="jludrcom-current-process" class="jl-end">–</span>
+			</summary>
+				<dl class="jl-rows">
+				<div class="jl-row"><dt data-i18n="service">Service</dt><dd id="jludrcom-service-state">–</dd></div>
+				<div class="jl-row"><dt data-i18n="process_id">Process ID</dt><dd id="jludrcom-service-pid">–</dd></div>
+				<div class="jl-row"><dt data-i18n="configuration">Configuration</dt><dd id="jludrcom-config-state">–</dd></div>
+				<div class="jl-row"><dt data-i18n="missing_keys">Missing keys</dt><dd id="jludrcom-config-missing">–</dd></div>
+				<div class="jl-row"><dt data-i18n="warnings">Warnings</dt><dd id="jludrcom-config-warnings">–</dd><dd id="jludrcom-config-warnings-detail" class="jl-detail"></dd></div>
+				<div class="jl-row"><dt data-i18n="parsed_keys">Recognized</dt><dd id="jludrcom-config-count">–</dd></div></dl>
+			</details>
+		</section>
+		<section id="jl-panel-config" class="jl-view" role="tabpanel" aria-labelledby="jl-tab-config">
+			<form id="jludrcom-config-form" class="jl-editor" method="post" action="">
+				<input type="hidden" name="token" value="<%=pcdata(token)%>" />
+				<div class="jl-tabs">
+					<div class="jl-tab">
+						<svg class="jl-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 1.8h5l3 3v9.4H4zM9 1.8v3h3M6 8h4M6 10.8h4" /></svg>
+						<h3 id="jludrcom-editor-title" data-i18n="config_editor">Edit configuration</h3>
+					</div>
+					<p class="jl-path"><span class="jl-sr" data-i18n="config_path">File</span> <span><%=pcdata(conf_path)%></span></p>
 				</div>
-				<pre class="jludrcom-config-example-code"># Replace username / password / mac / host_ip with your own campus values.
-username='your_username'
+				<div class="jl-code">
+				<div id="jludrcom-editor-gutter" class="jl-gutter" aria-hidden="true"></div>
+				<textarea id="conf" name="conf" rows="20" spellcheck="false" autocapitalize="off" autocomplete="off" aria-labelledby="jludrcom-editor-title" aria-describedby="jludrcom-editor-help">
+<%=pcdata(conf)%></textarea>
+				<div id="jludrcom-syntax" class="jl-syntax" aria-hidden="true"></div>
+				</div>
+				<div class="jl-editor-foot">
+					<p id="jludrcom-editor-help" class="jl-muted jl-editor-help" data-i18n="config_editor_help">Enter one key = value per line. username, password, mac, and host_ip must match your campus registration.</p>
+					<p id="jludrcom-editor-state" class="jl-editor-state" role="status"></p>
+					<button type="submit" id="jludrcom-save" name="service_action" value="save_restart" class="jl-button is-primary"><svg class="jl-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M12.5 3.5v5h-9M6.5 5.5l-3 3 3 3" /></svg><span data-i18n="save_restart">Save and Restart</span></button>
+				</div></form>
+			<div class="jl-guide">
+				<div>
+					<h4 data-i18n="campus_tip_title">If the server never replies</h4>
+					<p class="jl-muted" data-i18n="campus_tip_body">Some schools require a static WAN address before DrCOM sign-in. Check whether yours expects you to enter the IP address, gateway, and DNS manually.</p>
+				</div>
+				<div>
+					<h4 data-i18n="debug_flow_title">Troubleshooting steps</h4>
+					<p class="jl-muted" data-i18n="debug_flow_body">Stop the service, run the client in the foreground, and watch its output. Correct the configuration, then restart the service.</p>
+				</div>
+				<details>
+					<summary data-i18n="sample_title">Sample configuration</summary>
+					<p class="jl-muted" data-i18n="sample_note">Replace username, password, mac, and host_ip with your own values. If your campus binds a physical MAC address, use that one.</p>
+					<pre class="jl-raw">username='your_username'
 password='your_password'
 server='10.100.61.3'
 PRIMARY_DNS='10.10.10.10'
@@ -746,801 +577,869 @@ IPDOG='\x01'
 profile='jlu-modern'
 keepalive1_mod=True
 startup_delay_seconds=60</pre>
+				</details>
 			</div>
-		</aside>
+		</section>
+		<section id="jl-panel-logs" class="jl-view" role="tabpanel" aria-labelledby="jl-tab-logs">
+			<div class="jl-log-pane">
+				<div class="jl-head">
+			<svg class="jl-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 4.5L6.5 8 3 11.5M8 12h5" /></svg>
+			<h3 id="jludrcom-log-title" data-i18n="live_logs">Live log</h3>
+			<p class="jl-raw"><span class="jl-sr" data-i18n="log_source">Source:</span> <span id="jludrcom-log-source"><%=pcdata(log_path)%></span></p>
+		</div>
+		<pre id="jludrcom-log-output" class="jl-raw jl-log" role="region" tabindex="0" aria-labelledby="jludrcom-log-title"><%=pcdata(logs)%></pre>
+			</div>
+		</section>
+		<div class="jl-refreshbar">
+			<p class="jl-muted"><span data-i18n="last_refresh">Updated</span> <time id="jludrcom-updated-at">–</time></p>
+			<button id="jludrcom-toggle-refresh" type="button">Pause updates</button>
+		</div>
 	</div>
-
-	<section class="jludrcom-observability">
-		<div class="jludrcom-panel">
-			<div class="jludrcom-panel-head">
-				<div>
-					<h3 data-i18n="diagnostics"><%:Diagnostics%></h3>
-					<div class="jludrcom-panel-tools"><span class="jludrcom-meta" data-i18n="diagnostics_meta"><%:Auto-generated from current status and recent log patterns.%></span></div>
-				</div>
-				<span id="jludrcom-error-state" class="jludrcom-badge is-info" data-i18n="waiting"><%:Waiting%></span>
-			</div>
-			<ul class="jludrcom-list">
-				<li><span class="jludrcom-key" data-i18n="summary"><%:Summary%></span><span id="jludrcom-error-title" class="jludrcom-value">-</span></li>
-				<li><span class="jludrcom-key" data-i18n="evidence"><%:Evidence%></span><span id="jludrcom-error-line" class="jludrcom-value">-</span></li>
-				<li><span class="jludrcom-key" data-i18n="suggested_fix"><%:Suggested Fix%></span><span id="jludrcom-error-hint" class="jludrcom-value">-</span></li>
-			</ul>
-			<div class="jludrcom-panel-head jludrcom-issue-head">
-				<h3 data-i18n="issue_list"><%:Issue List%></h3>
-				<div class="jludrcom-panel-tools"><span class="jludrcom-meta" data-i18n="diagnostics_meta"><%:Auto-generated from current status and recent log patterns.%></span></div>
-			</div>
-			<ul id="jludrcom-error-list" class="jludrcom-error-list"><li class="jludrcom-empty" data-i18n="waiting_diagnostics"><%:Waiting for diagnostics...%></li></ul>
-		</div>
-
-		<div class="jludrcom-panel">
-			<div class="jludrcom-panel-head">
-				<h3 data-i18n="live_logs"><%:Live Logs%></h3>
-				<div class="jludrcom-panel-tools"><span class="jludrcom-meta" id="jludrcom-log-source-text"><%=log_path%></span></div>
-			</div>
-			<pre id="jludrcom-log-output" data-i18n="loading_logs"><%:Loading logs...%></pre>
-		</div>
-	</section>
 </div>
 
 <script type="text/javascript">
-(function() {
-	var statusUrl = '<%=status_url%>';
-	var logsUrl = '<%=logs_url%>';
-	var serviceUrl = '<%=service_url%>';
-	var token = '<%=token%>';
+(function () {
+	'use strict';
+
+	var LANGUAGE_KEY = 'jludrcom.language';
+	var POLL_INTERVAL = 10000;
+	var POLL_MAX_INTERVAL = 60000;
+	var POLL_TIMEOUT = 15000;
+	var ACTION_TIMEOUT = 60000;
+
+	var SEVERITY_TONES = { critical: 'bad', warning: 'warn', info: 'info' };
+
+	/* challenge_code from the controller -> tone and summary text. */
+	var OUTCOMES = {
+		authenticated: ['ok', 'signedIn'],
+		received: ['busy', 'signingIn'],
+		waiting: ['busy', 'waiting'],
+		timeout: ['warn', 'noReply'],
+		unreachable: ['warn', 'noReply']
+	};
+
+	/* Issues that explain a failed sign-in. The false ones make older failures obsolete. */
+	var SIGN_IN_EVENTS = {
+		'issue.authFailed.title': true,
+		'issue.userNotFound.title': true,
+		'issue.crashLoop.title': true,
+		'issue.keepaliveFailed.title': true,
+		'issue.cooldown.title': true,
+		'issue.rejected.title': true,
+		'issue.signature.title': true,
+		'issue.loginSucceeded.title': false,
+		'issue.startupDelay.title': false,
+		'issue.serverNoResponse.title': false
+	};
+
+	/* Plain English errors from the client configuration parser and from saving. */
+	var PARSER_ERRORS = [
+		[/^Invalid config syntax on line (\d+)$/, 'parser.syntax'],
+		[/^Unknown key on line (\d+)$/, 'parser.unknownKey'],
+		[/^Invalid (\w+) on line (\d+)$/, 'parser.invalid'],
+		[/^Invalid profile$/, 'parser.profile'],
+		[/^Missing (\w+)$/, 'parser.missing'],
+		[/^username must be/, 'parser.username'],
+		[/^password must be 1\.\.(\d+) bytes/, 'parser.password'],
+		[/^host_name exceeds/, 'parser.host'],
+		[/^Set profile or both/, 'parser.version'],
+		[/valid UTF-8$/, 'parser.encoding'],
+		[/^Configuration exceeds 64 KiB/, 'parser.size'],
+		[/^Configuration check failed/, 'parser.failed'],
+		[/^Cannot safely save configuration/, 'parser.save']
+	];
+
+	/* key: [English, Chinese]. Controller text without a key is matched by its English text. */
+	var TEXT = {
+		overview_tab: ['Overview', '概览'],
+		logs_tab: ['Logs', '日志'],
+		page_title: ['Campus network sign-in', '校园网认证'],
+		language_label: ['Language', '语言'],
+		service_controls: ['Service controls', '服务控制'],
+		start: ['Start', '启动服务'],
+		restart: ['Restart', '重启服务'],
+		stop: ['Stop', '停止服务'],
+		autostart: ['Start at boot', '开机自启'],
+		on: ['On', '开'],
+		off: ['Off', '关'],
+		last_refresh: ['Updated', '更新于'],
+		refresh_now: ['Refresh', '刷新'],
+		pause_auto_refresh: ['Pause updates', '暂停更新'],
+		resume_auto_refresh: ['Resume updates', '恢复更新'],
+
+		'summary.checking': ['Checking status…', '正在检查状态…'],
+		'summary.checking.hint': ['Reading the service, network, and log.', '正在读取服务、网络和日志信息。'],
+		'summary.unavailable': ['Status unavailable', '无法获取状态'],
+		'summary.unavailable.hint': ['The router did not return its current status. Values below may be out of date.', '路由器未返回当前状态，下方数值可能已过期。'],
+		'summary.stopped': ['Service stopped', '服务已停止'],
+		'summary.stopped.hint': ['Start the service to sign in to the campus network.', '启动服务后即可登录校园网。'],
+		'summary.incomplete': ['Configuration incomplete', '配置不完整'],
+		'summary.incomplete.hint': ['The service is stopped. Fill in the missing keys, then save and restart.', '服务已停止。请补齐缺少的键，再保存并重启。'],
+		'summary.signedIn': ['Connected', '已连接校园网'],
+		'summary.signedIn.hint': ['Authentication confirmed by the campus server.', '认证成功，服务器响应正常。'],
+		'summary.signInFailed': ['Sign-in failed', '登录失败'],
+		'summary.signingIn': ['Signing in…', '正在登录…'],
+		'summary.signingIn.hint': ['The campus server replied. Waiting for the sign-in result.', '认证服务器已响应，正在等待登录结果。'],
+		'summary.waiting': ['Waiting to sign in', '等待登录'],
+		'summary.waiting.hint': ['Waiting for the campus server, or for a scheduled delay to end.', '正在等待认证服务器响应，或等待预设的延迟结束。'],
+		'summary.noReply': ['Campus server is not replying', '认证服务器没有响应'],
+		'summary.noReply.hint': ['Check the server address, host_ip, and the WAN connection.', '请检查 server 地址、host_ip 和 WAN 连接。'],
+		'summary.running': ['Service is running', '服务正在运行'],
+		'summary.running.hint': ['No successful sign-in yet. Check the log below for details.', '尚未登录成功，详情请查看下方日志。'],
+
+		refresh_ok: ['Status and log updated.', '状态和日志已更新。'],
+		refresh_status_only: ['Status updated, but the log could not be loaded.', '状态已更新，但日志加载失败。'],
+		refresh_logs_only: ['Log updated, but the status could not be loaded.', '日志已更新，但状态加载失败。'],
+		refresh_failed: ['Could not load the status or log. Check the connection to the router.', '无法加载状态和日志，请检查与路由器的连接。'],
+		session_expired: ['Your LuCI session has ended. Reload this page to sign in again.', 'LuCI 登录已失效，请重新加载页面并登录。'],
+		auto_refresh_enabled: ['Automatic updates are on.', '已恢复自动更新。'],
+		auto_refresh_paused: ['Automatic updates are paused.', '已暂停自动更新。'],
+		action_start: ['Starting the service…', '正在启动服务…'],
+		action_restart: ['Restarting the service…', '正在重启服务…'],
+		action_stop: ['Stopping the service…', '正在停止服务…'],
+		action_enable: ['Turning on start at boot…', '正在启用开机自动启动…'],
+		action_disable: ['Turning off start at boot…', '正在关闭开机自动启动…'],
+		service_action_failed: ['The service action failed.', '服务操作失败。'],
+		service_action_unknown: ['No reply from the router. Checking whether the action finished…', '路由器没有响应，正在确认操作是否完成…'],
+
+		diagnostics: ['Diagnostics', '网络诊断'],
+		diagnostics_waiting: ['Checking…', '检查中…'],
+		diagnostics_none: ['No problems found', '未发现问题'],
+		diagnostics_count: ['Needs attention: {count}', '需要处理：{count}'],
+		'severity.critical': ['Critical', '严重'],
+		'severity.warning': ['Warning', '警告'],
+		'severity.info': ['Info', '提示'],
+
+		network: ['Network', '网络信息'],
+		server: ['Server', '认证服务器'],
+		server_reply: ['Server reply', '服务器响应'],
+		route: ['Route', '路由'],
+		route_mismatch: ['The active route uses {ip}.', '当前路由使用 {ip}。'],
+		local_port: ['Local port', '本地端口'],
+		port_owners: ['Port used by', '端口占用进程'],
+		auto_recovery: ['Port recovery', '端口恢复'],
+		recovery_ready: ['Runs before the service starts', '在服务启动前执行'],
+		not_set: ['Not set', '未设置'],
+		not_available: ['Not available', '未获取到'],
+		none: ['None', '无'],
+		'wan.static': ['Static IP', '静态 IP'],
+		'wan.dhcp': ['DHCP', 'DHCP'],
+		'challenge.authenticated': ['Signed in', '已登录'],
+		'challenge.received': ['Replied', '已响应'],
+		'challenge.waiting': ['Waiting', '等待中'],
+		'challenge.timeout': ['Timed out', '超时'],
+		'challenge.unreachable': ['Unreachable', '不可达'],
+		'challenge.idle': ['Not signed in', '未登录'],
+		'port.free': ['Free', '空闲'],
+		'port.listening': ['Listening', '监听中'],
+		'port.blocked': ['In use by another process', '被其他进程占用'],
+		'recovery.free': ['Port 61440 was free before start.', '启动前端口 61440 空闲。'],
+		'recovery.busy': ['Port 61440 belongs to another or unidentified process.', '端口 61440 被其他进程或无法识别的进程占用。'],
+		'recovery.recovered': ['Port 61440 was busy and got cleared automatically.', '端口 61440 曾被占用，现已自动清理。'],
+		'recovery.failed': ['Port 61440 is still occupied after automatic recovery.', '自动恢复后端口 61440 仍然被占用。'],
+
+		service_config: ['Service details', '服务详情'],
+		service: ['Service', '服务'],
+		running: ['Running', '运行中'],
+		stopped: ['Stopped', '已停止'],
+		process_id: ['Process ID', '进程 ID'],
+		configuration: ['Configuration', '配置'],
+		valid: ['Valid', '有效'],
+		needs_attention: ['Needs attention', '需要处理'],
+		missing_keys: ['Missing keys', '缺少的键'],
+		warnings: ['Warnings', '警告'],
+		parsed_keys: ['Recognized', '已识别'],
+		parsed_value: ['{keys} keys from {lines} lines', '{keys} 个键 / {lines} 行'],
+		config_path: ['File', '文件'],
+
+		config_editor: ['Edit configuration', '编辑配置'],
+		config_editor_help: ['Enter one key = value per line. username, password, mac, and host_ip must match your campus registration.', '每行填写一个 key = value。username、password、mac 和 host_ip 必须与校园网登记信息一致。'],
+		unsaved_changes: ['Unsaved changes', '有未保存的更改'],
+		saving: ['Saving and restarting…', '正在保存并重启…'],
+		save_restart: ['Save and Restart', '保存并重启'],
+		campus_tip_title: ['If the server never replies', '如果服务器一直没有响应'],
+		campus_tip_body: ['Some schools require a static WAN address before DrCOM sign-in. Check whether yours expects you to enter the IP address, gateway, and DNS manually.', '部分学校要求先为 WAN 配置静态 IP，才能进行 DrCOM 认证。请确认是否需要手动填写 IP 地址、网关和 DNS。'],
+		debug_flow_title: ['Troubleshooting steps', '排查步骤'],
+		debug_flow_body: ['Stop the service, run the client in the foreground, and watch its output. Correct the configuration, then restart the service.', '先停止服务，在前台运行客户端并观察输出。修正配置后，再重启服务。'],
+		sample_title: ['Sample configuration', '配置示例'],
+		sample_note: ['Replace username, password, mac, and host_ip with your own values. If your campus binds a physical MAC address, use that one.', '请将 username、password、mac 和 host_ip 替换为自己的值。如果学校绑定了物理 MAC 地址，请填写该地址。'],
+		live_logs: ['Live log', '实时日志'],
+		log_source: ['Source:', '来源：'],
+		no_logs_yet: ['The log is empty.', '暂无日志。'],
+
+		not_saved: ['Configuration not saved. {reason}', '配置未保存。{reason}'],
+		'config.warning.keepalive1Mod': ['keepalive1_mod is recommended to improve compatibility.', '建议填写 keepalive1_mod 以提升兼容性。'],
+		'parser.syntax': ['Line {1} is not a valid key = value setting.', '第 {1} 行不是有效的 key = value 配置。'],
+		'parser.unknownKey': ['Line {1} has an unknown key.', '第 {1} 行的键无法识别。'],
+		'parser.invalid': ['{1} on line {2} has an invalid value.', '第 {2} 行的 {1} 值无效。'],
+		'parser.profile': ['profile must be jlu-modern, jlu-legacy, or generic.', 'profile 必须是 jlu-modern、jlu-legacy 或 generic。'],
+		'parser.missing': ['{1} is missing.', '缺少 {1}。'],
+		'parser.username': ['username must be 1 to 35 bytes long.', 'username 长度必须为 1 到 35 字节。'],
+		'parser.password': ['password must be 1 to {1} bytes long for this profile.', '使用当前 profile 时，password 长度必须为 1 到 {1} 字节。'],
+		'parser.host': ['host_name can have up to 32 bytes and host_os up to 128 bytes.', 'host_name 最长 32 字节，host_os 最长 128 字节。'],
+		'parser.version': ['Set profile, or set both AUTH_VERSION and KEEP_ALIVE_VERSION.', '请填写 profile，或同时填写 AUTH_VERSION 和 KEEP_ALIVE_VERSION。'],
+		'parser.encoding': ['The configuration must be UTF-8 text.', '配置必须是 UTF-8 编码的文本。'],
+		'parser.size': ['The configuration is larger than 64 KiB.', '配置超过 64 KiB。'],
+		'parser.failed': ['The configuration could not be checked. Make sure the client program is installed.', '无法检查配置，请确认客户端程序已安装。'],
+		'parser.save': ['The file could not be written. Check the free space on the router.', '无法写入文件，请检查路由器的剩余空间。'],
+
+		'login.inUse': ['Account already in use on a wired connection.', '账号已在其他有线连接上登录。'],
+		'login.busy': ['The server is busy.', '服务器繁忙。'],
+		'login.limit': ['Account time or traffic limit exceeded.', '账号的时长或流量已用完。'],
+		'login.suspended': ['This account is suspended.', '账号已停用。'],
+		'login.ip': ['IP address does not match.', 'IP 地址与登记信息不一致。'],
+		'login.mac': ['MAC address does not match.', 'MAC 地址与登记信息不一致。'],
+		'login.tooManyIps': ['Too many IP addresses.', '使用的 IP 地址过多。'],
+		'login.macAndIp': ['MAC and IP address do not match.', 'MAC 与 IP 地址不匹配。'],
+		'login.dhcp': ['This account requires DHCP.', '该账号要求使用 DHCP。'],
+		'login.unknown': ['Unknown login rejection.', '服务器拒绝登录，原因未知。'],
+
+		'issue.programCrashed.title': ['Program crashed', '程序崩溃'],
+		'issue.programCrashed.hint': ['Check the configuration format carefully, especially mac and True/False values.', '请仔细检查配置格式，尤其是 mac 和 True/False 字段。'],
+		'issue.portOccupied.title': ['Port 61440 is occupied', '端口 61440 已被占用'],
+		'issue.portOccupied.hint': ['Stop duplicate drcom processes before running the client in the foreground.', '在前台运行客户端之前，请先停止重复的 drcom 进程。'],
+		'issue.permissionProblem.title': ['Permission problem detected', '检测到权限问题'],
+		'issue.permissionProblem.hint': ['Make sure the init script and the client program are executable.', '请确认 init 脚本和客户端程序具有执行权限。'],
+		'issue.authFailed.title': ['Authentication failed', '认证失败'],
+		'issue.authFailed.hint': ['Check the username and password of your campus account.', '请检查校园网账号的用户名和密码。'],
+		'issue.userNotFound.title': ['User does not exist', '用户不存在'],
+		'issue.userNotFound.hint': ['Check that the username has the same format as in the official client.', '请确认用户名格式与官方客户端中的一致。'],
+		'issue.serverNoResponse.title': ['Server did not respond', '服务器未响应'],
+		'issue.serverNoResponse.hint': ['Check server, host_ip, and the WAN interface, and whether your campus requires 802.1X.', '请检查 server、host_ip 和 WAN 接口，并确认学校是否要求 802.1X。'],
+		'issue.crashLoop.title': ['Service is crashing repeatedly', '服务反复崩溃'],
+		'issue.crashLoop.hint': ['Stop the service, run the client in the foreground, and fix the latest error before starting it again.', '请停止服务，在前台运行客户端，解决最新的错误后再启动。'],
+		'issue.keepaliveFailed.title': ['Keepalive failed', '保活失败'],
+		'issue.keepaliveFailed.hint': ['Sign-in may have succeeded, but the server is not confirming keepalive packets.', '登录可能已经成功，但服务器没有确认保活包。'],
+		'issue.loginSucceeded.title': ['Login succeeded recently', '最近登录成功'],
+		'issue.loginSucceeded.hint': ['If the Internet still does not work, check the route, DNS, and NAT.', '如果仍无法上网，请检查路由、DNS 和 NAT。'],
+		'issue.serviceNotRunning.title': ['Service is not running', '服务未运行'],
+		'issue.serviceNotRunning.hint': ['Fix any problem listed here, then start or restart the service.', '请先解决此处列出的问题，再启动或重启服务。'],
+		'issue.portStillOccupied.title': ['Port 61440 is still occupied', '端口 61440 仍被占用'],
+		'issue.portStillOccupied.hint': ['Another process is using the port. Stop that process, then restart the service.', '其他进程正在使用该端口。请停止该进程，再重启服务。'],
+		'issue.autoRecoveryFailed.title': ['Automatic port recovery failed', '自动端口恢复失败'],
+		'issue.autoRecoveryFailed.hint': ['Check which process uses the port and stop it manually if needed.', '请查看占用端口的进程，必要时手动停止。'],
+		'issue.autoRecoverySucceeded.title': ['Automatic port recovery succeeded', '自动端口恢复成功'],
+		'issue.autoRecoverySucceeded.hint': ['The service released port 61440 before starting. No action is needed.', '服务启动前已释放端口 61440，无需处理。'],
+		'issue.hostIpMismatch.title': ['host_ip does not match the active route source', 'host_ip 与当前路由源地址不一致'],
+		'issue.hostIpMismatch.hint': ['Set host_ip to the address shown here, or correct the route first.', '请将 host_ip 改为此处显示的地址，或先修正路由。'],
+		'issue.configIncomplete.title': ['Configuration is incomplete', '配置不完整'],
+		'issue.configIncomplete.hint': ['Fill in the missing keys, then save and restart.', '请补齐缺少的键，再保存并重启。'],
+		'issue.configWarning.title': ['Configuration warning', '配置警告'],
+		'issue.configWarning.hint': ['Compare the value with the sample configuration.', '请对照配置示例检查该值。'],
+		'issue.startupDelay.title': ['Startup login delay is active', '正在等待启动延迟结束'],
+		'issue.startupDelay.hint': ['The service delays the first login according to startup_delay_seconds to avoid campus-side temporary login blocks.', '服务会按 startup_delay_seconds 延迟首次登录，以避开认证端的临时登录限制。'],
+		'issue.udpLoss.title': ['UDP packet loss or congestion detected', '检测到 UDP 丢包或拥塞'],
+		'issue.udpLoss.hint': ['The client resent the same authentication packet after a UDP timeout. If this appears during heavy traffic, check router CPU load, WAN errors, and campus-side packet loss.', '客户端在 UDP 超时后重发了同一个认证包。如果常在大流量时出现，请检查路由器 CPU 负载、WAN 错包和校园网侧丢包。'],
+		'issue.udpUnexpected.title': ['Unexpected UDP response skipped', '已跳过不匹配的 UDP 响应'],
+		'issue.udpUnexpected.hint': ['The client ignored a stale or unrelated UDP packet while waiting for the current authentication response. If this appears during heavy traffic, check for packet reordering, queued old packets, and router load.', '客户端等待当前认证响应时，忽略了过期或无关的 UDP 包。如果常在大流量时出现，请检查乱序、旧包积压和路由器负载。'],
+		'issue.cooldown.title': ['Server cooldown is active', '服务器冷却中'],
+		'issue.cooldown.hint': ['The campus server temporarily blocks re-login after a forced logout. Wait for the reported cooldown before retrying.', '强制下线后，认证服务器会暂时禁止重新登录。请等待日志中提示的冷却时间结束后再试。'],
+		'issue.rejected.title': ['Campus server temporarily rejected login', '认证服务器暂时拒绝登录'],
+		'issue.rejected.hint': ['This short rejection is usually a temporary campus-side pause or cooldown, not a confirmed username/password error.', '这种简短的拒绝通常是认证端临时暂停或冷却，不代表用户名或密码有误。'],
+		'issue.signature.title': ['Client signature or version was rejected', '客户端签名或版本被拒绝'],
+		'issue.signature.hint': ['The campus server rejected the current client signature. Wait before retrying and verify the exported parameters if this persists.', '认证服务器拒绝了当前客户端签名。请稍后再试；如果持续出现，请核对导出的参数。'],
+		'issue.retryScheduled.title': ['A delayed retry is scheduled', '已安排延迟重试'],
+		'issue.retryScheduled.hint': ['The next login attempt is intentionally deferred. Check the preceding log line for the exact reason.', '下一次登录已被主动推迟，具体原因请查看上一条日志。'],
+		'issue.configInvalid.title': ['Configuration has invalid values', '配置中有无效值'],
+		'issue.configInvalid.hint': ['Fix the listed keys before restarting the service.', '请修正列出的键，再重启服务。'],
+
+		'service.unsupportedAction': ['Unsupported service action.', '不支持的服务操作。'],
+		'service.scriptMissing': ['The service script is missing or not executable. Reinstall the package.', '服务脚本不存在或不可执行，请重新安装软件包。'],
+		'service.commandFailed': ['The service command failed. Check the log below.', '服务命令执行失败，请查看下方日志。'],
+		'service.actionSubmitted': ['Request sent. The status will update shortly.', '请求已提交，状态稍后更新。'],
+		'form.postRequired': ['The request was not sent correctly. Reload this page and try again.', '请求方式不正确，请重新加载页面后再试。'],
+		'form.requestTokenMismatch': ['The request token is no longer valid. Reload this page and try again.', '请求令牌已失效，请重新加载页面后再试。'],
+		'form.configSavedRestarting': ['Configuration saved. The service is restarting.', '配置已保存，服务正在重启。'],
+		'form.configSavedRestartFailed': ['Configuration saved, but the service could not restart. Check the diagnostics and log below.', '配置已保存，但服务重启失败。请查看下方的诊断和日志。']
+	};
+
+	var root = byId('jludrcom-root');
+	var conf = byId('conf');
+	var logOutput = byId('jludrcom-log-output');
+	var gutter = byId('jludrcom-editor-gutter');
+	var syntax = byId('jludrcom-syntax');
+	var lineCount = 0;
+	var formMessage = byId('jludrcom-form-message');
+	var formMessageText = formMessage ? formMessage.textContent : '';
+	var rejected = !!formMessage && formMessage.getAttribute('data-tone') === 'bad' &&
+		(!formMessage.getAttribute('data-message-key') || formMessage.getAttribute('data-message-key') === 'form.requestTokenMismatch');
+
+	var language = initialLanguage();
+	var snapshot = null;
+	var issues = null;
+	var issuesSignature = '';
+	var logs = null;
+	var feedback = null;
+	var stale = false;
+	var expired = false;
 	var autoRefresh = true;
-	var refreshBusy = false;
-	var refreshTimer = null;
-	var lastStatusData = null;
-	var lastLogsData = null;
-	var AUTO_REFRESH_INTERVAL = 10000;
-	var LANGUAGE_STORAGE_KEY = 'jludrcom.language';
-	var currentLanguage = 'en';
-	var translations = {
-		en: {
-			page_title: 'Authentication console',
-			page_subtitle: 'Status, configuration, and logs for campus network access.',
-			language_label: 'Language',
-			language_option_en: 'English',
-			language_option_zh: '简体中文',
-			config_tip_label: 'Config parser compatibility tip:',
-			config_tip_suffix: 'and avoid unsupported free-form syntax when debugging crashes.',
-			campus_network_tip_title: 'Campus network note',
-			campus_network_tip_body: 'Some schools require the WAN side to use a static IP configuration before DrCOM authentication. If the challenge stage keeps retrying without a reply, verify whether your campus requires manually assigned IP, gateway, and DNS settings first.',
-			feedback_loading: 'Loading status, logs, and diagnostics...',
-			current_status: 'Current Status',
-			process_id: 'Process ID',
-			autostart: 'Autostart',
-			log_source: 'Log Source',
-			last_refresh: 'Last Refresh',
-			config_health: 'Config Health',
-			missing_keys: 'Missing Keys',
-			warnings: 'Warnings',
-			parsed_keys: 'Parsed Keys',
-			config_path: 'Config Path',
-			last_error: 'Last Error',
-			summary: 'Summary',
-			evidence: 'Evidence',
-			suggested_fix: 'Suggested Fix',
-			network_status: 'Network Status',
-			bind_port: 'Bind Port',
-			upstream_path: 'Upstream Path',
-			configured_host_ip: 'Configured host_ip / Active src',
-			challenge_state: 'Challenge State',
-			port_owners: 'Port Owners / PIDs',
-			auto_recovery: 'Auto Recovery',
-			start_service: 'Start Service',
-			restart_service: 'Restart Service',
-			stop_service: 'Stop Service',
-			enable_autostart: 'Enable Autostart',
-			disable_autostart: 'Disable Autostart',
-			refresh_now: 'Refresh Now',
-			pause_auto_refresh: 'Pause Auto Refresh',
-			resume_auto_refresh: 'Resume Auto Refresh',
-			config_editor: 'Config Editor',
-			config_editor_help: 'Use dogcom-style key = value lines. Keep username, password, mac, and host_ip aligned with campus binding.',
-			save_restart: 'Save & Restart',
-			debug_flow_label: 'Recommended debug flow:',
-			debug_flow_steps: 'stop service -> run in foreground -> observe live logs -> fix config -> restart service.',
-			diagnostics: 'Diagnostics',
-			issue_list: 'Issue List',
-			diagnostics_meta: 'Auto-generated from current status and recent log patterns.',
-			waiting_diagnostics: 'Waiting for diagnostics...',
-			live_logs: 'Live Logs',
-			loading_logs: 'Loading logs...',
-			checking: 'Checking',
-			waiting: 'Waiting',
-			loading: 'Loading',
-			valid: 'Valid',
-			needs_attention: 'Needs Attention',
-			none: 'None',
-			clear: 'Clear',
-			issue: 'Issue',
-			critical: 'Critical',
-			warning: 'Warning',
-			info: 'Info',
-			unknown: 'Unknown',
-			unavailable: 'Unavailable',
-			port_blocked: 'Port Blocked',
-			ready: 'Ready',
-			listening: 'Listening',
-			idle: 'Idle',
-			running: 'Running',
-			stopped: 'Stopped',
-			enabled: 'Enabled',
-			disabled: 'Disabled',
-			refresh_busy: 'Refresh already in progress.',
-			refresh_ok: 'Status and logs refreshed successfully.',
-			refresh_status_only: 'Status refreshed, but logs update failed.',
-			refresh_logs_only: 'Logs refreshed, but status update failed.',
-			refresh_failed: 'Failed to refresh current status and logs.',
-			submitting_service_action: 'Submitting service action: {action}...',
-			service_action_done: 'Service action completed.',
-			service_action_failed: 'Service action failed.',
-			auto_refresh_resume_visible: 'Auto refresh will resume when the tab becomes visible.',
-			auto_refresh_enabled: 'Auto refresh enabled.',
-			auto_refresh_paused: 'Auto refresh paused.',
-			auto_refresh_hidden: 'Auto refresh paused while this tab is hidden.',
-			auto_refresh_resumed: 'Auto refresh resumed.',
-			no_obvious_errors: 'No obvious error signatures found in the latest status snapshot.',
-			no_recent_error: 'No recent error detected',
-			continue_monitoring: 'Continue monitoring logs while testing authentication.',
-			no_route_detected: 'Route information unavailable',
-			route_not_checked: 'Route check skipped',
-			no_listener: 'No listener',
-			no_logs_yet: 'No logs available yet.',
-			unknown_iface: 'unknown-iface',
-			no_src: 'no-src',
-			unset: 'unset',
-			auto_recovery_armed: 'Automatic recovery armed before service start.',
-			'config.warning.serverIpv4': 'server should be an IPv4 address.',
-			'config.warning.hostIpIpv4': 'host_ip should be an IPv4 address.',
-			'config.warning.macFormat': 'mac should use dogcom format like 0xB025AA851014.',
-			'config.warning.profile': 'profile should be jlu-modern, jlu-legacy, or generic.',
-			'config.warning.rorVersion': 'ror_version should be True, False, 1, or 0.',
-			'config.warning.jluMode': 'jlu_mode should be True, False, 1, or 0.',
-			'config.warning.startupDelay': 'startup_delay_seconds should be an integer from 0 to 1800.',
-			'config.warning.keepalive1Mod': 'keepalive1_mod is recommended to improve compatibility.',
-			'config.warning.keepalive1ModValue': 'keepalive1_mod should be True, False, 1, or 0.',
-			'config.warning.unsupportedFormat': 'Configuration uses an unsupported format; prefer dogcom-style key = \'value\' lines.',
-			'issue.programCrashed.title': 'Program crashed',
-			'issue.programCrashed.hint': 'Check config format carefully, especially mac and boolean fields.',
-			'issue.portOccupied.title': 'Port 61440 is occupied',
-			'issue.portOccupied.hint': 'Stop duplicate drcom processes before starting a foreground session.',
-			'issue.permissionProblem.title': 'Permission problem detected',
-			'issue.permissionProblem.hint': 'Verify executable permissions for init script, binary, and opkg scripts.',
-			'issue.authFailed.title': 'Authentication failed',
-			'issue.authFailed.hint': 'Confirm username and password from the campus account.',
-			'issue.userNotFound.title': 'User does not exist',
-			'issue.userNotFound.hint': 'Check the username format exported from the official client.',
-			'issue.serverNoResponse.title': 'Server did not respond',
-			'issue.serverNoResponse.hint': 'Verify server, host_ip, upstream interface, and whether 802.1X is required.',
-			'issue.crashLoop.title': 'Service is crashing repeatedly',
-			'issue.crashLoop.hint': 'Run drcom in foreground and inspect the latest error before re-enabling respawn.',
-			'issue.keepaliveFailed.title': 'Keepalive failed',
-			'issue.keepaliveFailed.hint': 'Login may have succeeded but keepalive packets are not being acknowledged.',
-			'issue.loginSucceeded.title': 'Login succeeded recently',
-			'issue.loginSucceeded.hint': 'If Internet still fails, continue checking route, DNS, and NAT status.',
-			'issue.serviceNotRunning.title': 'Service is not running',
-			'issue.serviceNotRunning.hint': 'Use Start or Restart after fixing the reported configuration or runtime issue.',
-			'issue.portStillOccupied.title': 'Port 61440 is still occupied',
-			'issue.portStillOccupied.hint': 'The service now attempts automatic recovery before start, but another process still owns the socket.',
-			'issue.autoRecoveryFailed.title': 'Automatic port recovery failed',
-			'issue.autoRecoveryFailed.hint': 'Inspect the listed PIDs and stop the conflicting process manually if needed.',
-			'issue.autoRecoverySucceeded.title': 'Automatic port recovery succeeded',
-			'issue.autoRecoverySucceeded.hint': 'The service cleared stale listeners before binding port 61440.',
-			'issue.noRoute.title': 'No route to authentication server',
-			'issue.noRoute.hint': 'Check WAN link, upstream interface, and whether the configured server IP is reachable from the router.',
-			'issue.hostIpMismatch.title': 'host_ip does not match the active route source',
-			'issue.hostIpMismatch.hint': 'Update host_ip to the source address chosen by the current route, or pin the route/interface first.',
-			'issue.configIncomplete.title': 'Configuration is incomplete',
-			'issue.configIncomplete.hint': 'Fill in the missing required keys before restarting the service.',
-			'issue.configWarning.title': 'Configuration warning',
-			'issue.configWarning.hint': 'Review the config editor helper text for recommended formatting.',
-			'service.unsupportedAction': 'Unsupported service action.',
-			'service.scriptMissing': 'Service script is missing or not executable.',
-			'service.commandFailed': 'Service command failed.',
-			'service.actionSubmitted': 'Service action submitted.',
-			'form.postRequired': 'POST is required.',
-			'form.requestTokenMismatch': 'Request token mismatch.',
-			'form.configSavedRestarting': 'Configuration saved. Service restarting (check status and logs below).',
-			'form.configSavedRestartFailed': 'Configuration saved, but restart failed. Review the status and logs panels below.'
-		},
-		'zh-CN': {
-			page_title: '认证控制台',
-			page_subtitle: '校园网接入的状态、配置与日志。',
-			language_label: '语言',
-			language_option_en: 'English',
-			language_option_zh: '简体中文',
-			config_tip_label: '配置解析兼容提示：',
-			config_tip_suffix: '调试崩溃时请避免使用不受支持的自由格式写法。',
-			campus_network_tip_title: '校园网接入提示',
-			campus_network_tip_body: '部分学校会要求 WAN 侧先配置静态 IP 后再进行 DrCOM 认证。如果 Challenge 阶段持续重试且没有回包，请优先确认学校是否要求手动填写 IP、网关和 DNS。',
-			feedback_loading: '正在加载状态、日志与诊断信息...',
-			current_status: '当前状态',
-			process_id: '进程 ID',
-			autostart: '开机自启',
-			log_source: '日志来源',
-			last_refresh: '最后刷新',
-			config_health: '配置健康度',
-			missing_keys: '缺失键',
-			warnings: '警告',
-			parsed_keys: '已解析键',
-			config_path: '配置路径',
-			last_error: '最近错误',
-			summary: '概要',
-			evidence: '证据',
-			suggested_fix: '建议修复',
-			network_status: '网络状态',
-			bind_port: '绑定端口',
-			upstream_path: '上游路径',
-			configured_host_ip: '配置的 host_ip / 当前源地址',
-			challenge_state: 'Challenge 状态',
-			port_owners: '端口占用进程 / PID',
-			auto_recovery: '自动恢复',
-			start_service: '启动服务',
-			restart_service: '重启服务',
-			stop_service: '停止服务',
-			enable_autostart: '启用开机自启',
-			disable_autostart: '关闭开机自启',
-			refresh_now: '立即刷新',
-			pause_auto_refresh: '暂停自动刷新',
-			resume_auto_refresh: '恢复自动刷新',
-			config_editor: '配置编辑器',
-			config_editor_help: '请使用 dogcom 风格 key = value 配置，并确保 username、password、mac、host_ip 与校园网绑定信息一致。',
-			save_restart: '保存并重启',
-			debug_flow_label: '推荐排障流程：',
-			debug_flow_steps: '停止服务 -> 前台运行 -> 观察实时日志 -> 修正配置 -> 重启服务。',
-			diagnostics: '诊断',
-			issue_list: '问题列表',
-			diagnostics_meta: '根据当前状态与最近日志模式自动生成。',
-			waiting_diagnostics: '等待生成诊断结果...',
-			live_logs: '实时日志',
-			loading_logs: '正在加载日志...',
-			checking: '检查中',
-			waiting: '等待中',
-			loading: '加载中',
-			valid: '正常',
-			needs_attention: '需要处理',
-			none: '无',
-			clear: '正常',
-			issue: '问题',
-			critical: '严重',
-			warning: '警告',
-			info: '提示',
-			unknown: '未知',
-			unavailable: '不可用',
-			port_blocked: '端口被占用',
-			ready: '就绪',
-			listening: '监听中',
-			idle: '空闲',
-			running: '运行中',
-			stopped: '已停止',
-			enabled: '已启用',
-			disabled: '已禁用',
-			refresh_busy: '刷新已在进行中。',
-			refresh_ok: '状态和日志刷新成功。',
-			refresh_status_only: '状态已刷新，但日志更新失败。',
-			refresh_logs_only: '日志已刷新，但状态更新失败。',
-			refresh_failed: '刷新当前状态和日志失败。',
-			submitting_service_action: '正在提交服务操作：{action}...',
-			service_action_done: '服务操作已完成。',
-			service_action_failed: '服务操作失败。',
-			auto_refresh_resume_visible: '标签页重新可见后会恢复自动刷新。',
-			auto_refresh_enabled: '自动刷新已启用。',
-			auto_refresh_paused: '自动刷新已暂停。',
-			auto_refresh_hidden: '当前标签页隐藏，已暂停自动刷新。',
-			auto_refresh_resumed: '自动刷新已恢复。',
-			no_obvious_errors: '最新状态快照中未发现明显错误特征。',
-			no_recent_error: '最近未检测到错误',
-			continue_monitoring: '测试认证时请继续观察日志。',
-			no_route_detected: '未获取到路由信息',
-			route_not_checked: '未执行路由校验',
-			no_listener: '暂无监听进程',
-			no_logs_yet: '暂无日志。',
-			unknown_iface: '未知接口',
-			no_src: '无源地址',
-			unset: '未设置',
-			auto_recovery_armed: '服务启动前将尝试自动恢复端口。',
-			'config.warning.serverIpv4': 'server 应为 IPv4 地址。',
-			'config.warning.hostIpIpv4': 'host_ip 应为 IPv4 地址。',
-			'config.warning.macFormat': 'mac 应使用 dogcom 格式，例如 0xB025AA851014。',
-			'config.warning.profile': 'profile 应为 jlu-modern、jlu-legacy 或 generic。',
-			'config.warning.rorVersion': 'ror_version 应为 True、False、1 或 0。',
-			'config.warning.jluMode': 'jlu_mode 应为 True、False、1 或 0。',
-			'config.warning.startupDelay': 'startup_delay_seconds 应为 0 到 1800 之间的整数。',
-			'config.warning.keepalive1Mod': '建议填写 keepalive1_mod 以提升兼容性。',
-			'config.warning.keepalive1ModValue': 'keepalive1_mod 应为 True、False、1 或 0。',
-			'config.warning.unsupportedFormat': '配置格式不受支持；建议使用 dogcom 风格的 key = \'value\' 行。',
-			'issue.programCrashed.title': '程序崩溃',
-			'issue.programCrashed.hint': '请仔细检查配置格式，尤其是 mac 与布尔字段。',
-			'issue.portOccupied.title': '端口 61440 已被占用',
-			'issue.portOccupied.hint': '前台调试前请先停止重复的 drcom 进程。',
-			'issue.permissionProblem.title': '检测到权限问题',
-			'issue.permissionProblem.hint': '请检查 init 脚本、二进制文件与 opkg 脚本的执行权限。',
-			'issue.authFailed.title': '认证失败',
-			'issue.authFailed.hint': '请确认校园账号的用户名和密码。',
-			'issue.userNotFound.title': '用户不存在',
-			'issue.userNotFound.hint': '请检查官方客户端导出的用户名格式。',
-			'issue.serverNoResponse.title': '服务器未响应',
-			'issue.serverNoResponse.hint': '请检查 server、host_ip、上游接口，以及是否需要 802.1X。',
-			'issue.crashLoop.title': '服务持续崩溃',
-			'issue.crashLoop.hint': '请先前台运行 drcom，确认最新错误后再重新启用守护。',
-			'issue.keepaliveFailed.title': 'Keepalive 失败',
-			'issue.keepaliveFailed.hint': '登录可能已经成功，但保活包未得到确认。',
-			'issue.loginSucceeded.title': '最近登录成功',
-			'issue.loginSucceeded.hint': '若仍无法联网，请继续检查路由、DNS 与 NAT 状态。',
-			'issue.serviceNotRunning.title': '服务未运行',
-			'issue.serviceNotRunning.hint': '修复配置或运行时问题后，请使用启动或重启。',
-			'issue.portStillOccupied.title': '端口 61440 仍被占用',
-			'issue.portStillOccupied.hint': '服务启动前会尝试自动恢复，但仍有其他进程占用该套接字。',
-			'issue.autoRecoveryFailed.title': '自动端口恢复失败',
-			'issue.autoRecoveryFailed.hint': '请检查列出的 PID，并在必要时手动停止冲突进程。',
-			'issue.autoRecoverySucceeded.title': '自动端口恢复成功',
-			'issue.autoRecoverySucceeded.hint': '服务在绑定 61440 端口前已清理陈旧监听器。',
-			'issue.noRoute.title': '到认证服务器没有路由',
-			'issue.noRoute.hint': '请检查 WAN 链路、上游接口，以及路由器是否可以到达配置的服务器 IP。',
-			'issue.hostIpMismatch.title': 'host_ip 与当前路由源地址不一致',
-			'issue.hostIpMismatch.hint': '请将 host_ip 改为当前路由选中的源地址，或先固定路由/接口。',
-			'issue.configIncomplete.title': '配置不完整',
-			'issue.configIncomplete.hint': '请在重启服务前补齐必需键。',
-			'issue.configWarning.title': '配置警告',
-			'issue.configWarning.hint': '请参考配置编辑器下方提示，检查推荐格式。',
-			'service.unsupportedAction': '不支持的服务操作。',
-			'service.scriptMissing': '服务脚本不存在或不可执行。',
-			'service.commandFailed': '服务命令执行失败。',
-			'service.actionSubmitted': '服务操作已提交。',
-			'form.postRequired': '必须使用 POST 请求。',
-			'form.requestTokenMismatch': '请求令牌不匹配。',
-			'form.configSavedRestarting': '配置已保存，服务正在重启（请查看下方状态和日志）。',
-			'form.configSavedRestartFailed': '配置已保存，但重启失败。请查看下方状态和日志面板。'
-		}
-	};
-	var rawTextTranslations = {
-		'Authenticated': '已认证',
-		'Received': '已收到',
-		'Timed out': '超时',
-		'Unreachable': '不可达',
-		'free': '空闲',
-		'listening': '监听中',
-		'blocked': '被占用',
-		'unknown': '未知',
-		'Port 61440 was free before start.': '启动前端口 61440 空闲。',
-		'Port 61440 is occupied but the owning PID could not be identified.': '端口 61440 已被占用，但无法识别占用它的 PID。',
-		'Port 61440 was busy and got cleared automatically.': '端口 61440 曾被占用，现已自动清理。',
-		'Port 61440 is still occupied after automatic recovery.': '自动恢复后端口 61440 仍然被占用。',
-		'Program crashed': '程序崩溃',
-		'Check config format carefully, especially mac and boolean fields.': '请仔细检查配置格式，尤其是 mac 与布尔字段。',
-		'Port 61440 is occupied': '端口 61440 已被占用',
-		'Stop duplicate drcom processes before starting a foreground session.': '前台调试前请先停止重复的 drcom 进程。',
-		'Permission problem detected': '检测到权限问题',
-		'Verify executable permissions for init script, binary, and opkg scripts.': '请检查 init 脚本、二进制文件与 opkg 脚本的执行权限。',
-		'Authentication failed': '认证失败',
-		'Confirm username and password from the campus account.': '请确认校园账号的用户名和密码。',
-		'User does not exist': '用户不存在',
-		'Check the username format exported from the official client.': '请检查官方客户端导出的用户名格式。',
-		'Server did not respond': '服务器未响应',
-		'Verify server, host_ip, upstream interface, and whether 802.1X is required.': '请检查 server、host_ip、上游接口，以及是否需要 802.1X。',
-		'Service is crashing repeatedly': '服务持续崩溃',
-		'Run drcom in foreground and inspect the latest error before re-enabling respawn.': '请先前台运行 drcom，确认最新错误后再重新启用守护。',
-		'Keepalive failed': 'Keepalive 失败',
-		'Login may have succeeded but keepalive packets are not being acknowledged.': '登录可能已经成功，但保活包未得到确认。',
-		'Login succeeded recently': '最近登录成功',
-		'If Internet still fails, continue checking route, DNS, and NAT status.': '若仍无法联网，请继续检查路由、DNS 与 NAT 状态。',
-		'Service is not running': '服务未运行',
-		'Use Start or Restart after fixing the reported configuration or runtime issue.': '修复配置或运行时问题后，请使用启动或重启。',
-		'Port 61440 is still occupied': '端口 61440 仍被占用',
-		'The service now attempts automatic recovery before start, but another process still owns the socket.': '服务启动前会尝试自动恢复，但仍有其他进程占用该套接字。',
-		'Automatic port recovery failed': '自动端口恢复失败',
-		'Inspect the listed PIDs and stop the conflicting process manually if needed.': '请检查列出的 PID，并在必要时手动停止冲突进程。',
-		'Automatic port recovery succeeded': '自动端口恢复成功',
-		'The service cleared stale listeners before binding port 61440.': '服务在绑定 61440 端口前已清理陈旧监听器。',
-		'Startup login delay is active': '启动登录等待中',
-		'The service delays the first login according to startup_delay_seconds to avoid campus-side temporary login blocks.': '服务会按 startup_delay_seconds 延迟首次登录，以避开认证端临时残留状态。',
-		'UDP packet loss or congestion detected': '检测到 UDP 丢包或拥塞',
-		'The client resent the same authentication packet after a UDP timeout. If this appears during heavy traffic, check router CPU load, WAN errors, and campus-side packet loss.': '客户端在 UDP 超时后重发了同一个认证包。如果它常在大流量时出现，请检查路由器 CPU、WAN 错包以及校园网侧丢包。',
-		'Unexpected UDP response skipped': '已跳过非当前 UDP 响应',
-		'The client ignored a stale or unrelated UDP packet while waiting for the current authentication response. If this appears during heavy traffic, check for packet reordering, queued old packets, and router load.': '客户端等待当前认证响应时跳过了陈旧或无关的 UDP 包。如果它常在大流量时出现，请检查乱序、旧包积压和路由器负载。',
-		'No route to authentication server': '到认证服务器没有路由',
-		'Check WAN link, upstream interface, and whether the configured server IP is reachable from the router.': '请检查 WAN 链路、上游接口，以及路由器是否可以到达配置的服务器 IP。',
-		'host_ip does not match the active route source': 'host_ip 与当前路由源地址不一致',
-		'Update host_ip to the source address chosen by the current route, or pin the route/interface first.': '请将 host_ip 改为当前路由选中的源地址，或先固定路由/接口。',
-		'Configuration is incomplete': '配置不完整',
-		'Fill in the missing required keys before restarting the service.': '请在重启服务前补齐必需键。',
-		'Configuration has invalid values': '配置存在非法值',
-		'Fix the listed keys before restarting the service.': '请在重启服务前修正列出的配置项。',
-		'Configuration warning': '配置警告',
-		'Review the config editor helper text for recommended formatting.': '请参考配置编辑器下方提示，检查推荐格式。',
-		'server should be an IPv4 address.': 'server 应为 IPv4 地址。',
-		'host_ip should be an IPv4 address.': 'host_ip 应为 IPv4 地址。',
-		'mac should use dogcom format like 0xB025AA851014.': 'mac 应使用 dogcom 格式，例如 0xB025AA851014。',
-		'ror_version should be True, False, 1, or 0.': 'ror_version 应为 True、False、1 或 0。',
-		'keepalive1_mod is recommended to improve compatibility.': '建议填写 keepalive1_mod 以提升兼容性。',
-		'keepalive1_mod should be True, False, 1, or 0.': 'keepalive1_mod 应为 True、False、1 或 0。',
-		'Configuration uses an unsupported format; prefer dogcom-style key = \'value\' lines.': '配置格式不受支持；建议使用 dogcom 风格的 key = \'value\' 行。',
-		'Unsupported service action.': '不支持的服务操作。',
-		'Service script is missing or not executable.': '服务脚本不存在或不可执行。',
-		'Service command failed.': '服务命令执行失败。',
-		'Service action submitted.': '服务操作已提交。',
-		'POST is required.': '必须使用 POST 请求。',
-		'Request token mismatch.': '请求令牌不匹配。',
-		'Configuration saved. Service restarting (check status and logs below).': '配置已保存，服务正在重启（请查看下方状态和日志）。',
-		'Configuration saved, but restart failed. Review the status and logs panels below.': '配置已保存，但重启失败。请查看下方状态和日志面板。'
-	};
+	var actionBusy = false;
+	var submitting = false;
+	var announce = false;
+	var failures = 0;
+	var pollXhr = null;
+	var timer = null;
+
 	function byId(id) { return document.getElementById(id); }
-	function formatText(template, vars) {
-		return String(template || '').replace(/\{(\w+)\}/g, function(match, key) {
-			return vars && vars[key] != null ? vars[key] : match;
+
+	function list(value) { return Array.isArray(value) ? value : []; }
+
+	/* Writing only real changes keeps live regions quiet and text selections intact. */
+	function setText(node, text) {
+		if (node.textContent !== text) { node.textContent = text; }
+	}
+
+	function setTone(node, tone) {
+		if (tone) { node.setAttribute('data-tone', tone); }
+		else { node.removeAttribute('data-tone'); }
+	}
+
+	function element(tag, className, text) {
+		var node = document.createElement(tag);
+		node.className = className;
+		if (text) { node.textContent = text; }
+		return node;
+	}
+
+	/* Text */
+
+	function initialLanguage() {
+		var saved = null;
+		try { saved = window.localStorage.getItem(LANGUAGE_KEY); } catch (error) { saved = null; }
+		if (saved === 'en' || saved === 'zh-CN') { return saved; }
+		return /^zh/i.test(document.documentElement.lang) || /^zh/i.test(navigator.language || '') ? 'zh-CN' : 'en';
+	}
+
+	function t(key, vars) {
+		var pair = TEXT[key];
+		if (!pair) { return key; }
+		return pair[language === 'zh-CN' ? 1 : 0].replace(/\{(\w+)\}/g, function (match, name) {
+			return vars && vars[name] != null ? vars[name] : match;
 		});
 	}
-	function t(key, vars, fallback) {
-		var langMap = translations[currentLanguage] || translations.en;
-		var text = langMap[key] || translations.en[key] || fallback || key;
-		return formatText(text, vars);
-	}
-	function translateRawText(value) {
-		if (value == null || value === '') { return value; }
-		if (typeof value === 'object') {
-			if (value.key) { return t(value.key, null, value.text || ''); }
-			if (value.text) { return translateRawText(value.text); }
+
+	function keyFor(text) {
+		var key;
+		for (key in TEXT) {
+			if (TEXT[key][0] === text) { return key; }
 		}
-		if (currentLanguage === 'en') { return value; }
-		return rawTextTranslations[String(value)] || value;
+		return '';
 	}
-	function translateList(items) {
-		var translated = [];
-		var i;
-		for (i = 0; i < (items || []).length; i++) {
-			translated.push(translateRawText(items[i]));
+
+	function translate(key, text) {
+		var known = TEXT[key] ? key : keyFor(text);
+		var index, match;
+		if (known) { return t(known); }
+		for (index = 0; index < PARSER_ERRORS.length; index++) {
+			match = PARSER_ERRORS[index][0].exec(text || '');
+			if (match) { return t(PARSER_ERRORS[index][1], match); }
 		}
-		return translated;
+		return text || '';
 	}
-	function detectInitialLanguage() {
-		var saved = null;
-		try { saved = window.localStorage ? window.localStorage.getItem(LANGUAGE_STORAGE_KEY) : null; } catch (error) { saved = null; }
-		if (saved && translations[saved]) { return saved; }
-		return (navigator.language || '').toLowerCase().indexOf('zh') === 0 ? 'zh-CN' : 'en';
-	}
-	function persistLanguage(lang) {
-		try { if (window.localStorage) { window.localStorage.setItem(LANGUAGE_STORAGE_KEY, lang); } } catch (error) {}
-	}
-	function updateAutoRefreshButton() {
-		var button = byId('jludrcom-toggle-refresh');
-		if (button) {
-			button.textContent = autoRefresh ? t('pause_auto_refresh') : t('resume_auto_refresh');
-		}
-	}
-	function applyStaticTranslations() {
-		var nodes = document.querySelectorAll('[data-i18n]');
-		var index;
+
+	function applyLanguage() {
+		var nodes = root.querySelectorAll('[data-i18n]');
+		var labels = root.querySelectorAll('[data-i18n-label]');
+		var index, text;
+		root.lang = language;
+		byId('jludrcom-language').value = language;
 		for (index = 0; index < nodes.length; index++) {
-			var key = nodes[index].getAttribute('data-i18n');
-			if (key) { nodes[index].textContent = t(key); }
+			setText(nodes[index], t(nodes[index].getAttribute('data-i18n')));
 		}
-		updateAutoRefreshButton();
-		if (document.documentElement) {
-			document.documentElement.lang = currentLanguage;
+		for (index = 0; index < labels.length; index++) {
+			labels[index].setAttribute('aria-label', t(labels[index].getAttribute('data-i18n-label')));
 		}
-		var selector = byId('jludrcom-language');
-		if (selector && selector.value !== currentLanguage) {
-			selector.value = currentLanguage;
-		}
-		var formMessage = byId('jludrcom-form-message');
 		if (formMessage) {
-			if (!formMessage.getAttribute('data-raw-message')) {
-				formMessage.setAttribute('data-raw-message', formMessage.textContent);
-			}
-			formMessage.textContent = translateRawText({
-				key: formMessage.getAttribute('data-message-key'),
-				text: formMessage.getAttribute('data-raw-message')
-			});
+			text = translate(formMessage.getAttribute('data-message-key'), formMessageText);
+			setText(formMessage, rejected ? t('not_saved', { reason: text }) : text);
 		}
-		if (lastStatusData) {
-			renderStatus(lastStatusData);
-		}
-		if (lastLogsData) {
-			renderLogs(lastLogsData);
-		}
-	}
-	function setLanguage(lang) {
-		currentLanguage = translations[lang] ? lang : 'en';
-		persistLanguage(currentLanguage);
-		applyStaticTranslations();
-		refreshAll(true);
-	}
-	function setText(id, value) { var node = byId(id); if (node) { node.textContent = (value == null || value === '') ? '-' : value; } }
-	function setFeedback(message, state) { var node = byId('jludrcom-feedback'); if (node) { node.className = 'jludrcom-feedback ' + (state || 'is-info'); node.textContent = message; } }
-	function setBadge(node, text, stateClass) { if (node) { node.className = 'jludrcom-badge ' + stateClass; node.textContent = text; } }
-	function joinList(items, emptyText) { return (items && items.length) ? items.join(', ') : (emptyText || '-'); }
-	function setControlsDisabled(disabled) {
-		var controls = document.querySelectorAll('[data-service-action], #jludrcom-toggle-autostart, #jludrcom-refresh-all, #jludrcom-toggle-refresh');
-		var index;
-		for (index = 0; index < controls.length; index++) {
-			controls[index].disabled = !!disabled;
-		}
-	}
-	function encodeForm(data) { var parts = []; var key; for (key in data) { if (data.hasOwnProperty(key)) { parts.push(encodeURIComponent(key) + '=' + encodeURIComponent(data[key])); } } return parts.join('&'); }
-
-	function request(method, url, data, callback) {
-		var xhr = new XMLHttpRequest();
-		xhr.onreadystatechange = function() {
-			var ok;
-			var payload = null;
-			if (xhr.readyState !== 4) { return; }
-			if (xhr.responseText) {
-				try { payload = JSON.parse(xhr.responseText); } catch (error) { payload = null; }
-			}
-			ok = xhr.status >= 200 && xhr.status < 300 && (!xhr.responseText || payload !== null);
-			callback(ok, payload, xhr);
-		};
-		if (method === 'POST') {
-			xhr.open('POST', url, true);
-			xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded; charset=UTF-8');
-			xhr.send(encodeForm(data || {}));
-		} else {
-			xhr.open('GET', url + '?_=' + new Date().getTime(), true);
-			xhr.send(null);
-		}
+		render();
 	}
 
-	function renderConfig(config) {
-		var missing = (config && config.missing_keys && config.missing_keys.length) ? config.missing_keys.join(', ') : t('none');
-		var warnings = (config && config.warnings && config.warnings.length) ? translateList(config.warnings).join(' | ') : t('none');
-		var valid = config && config.valid;
-		setBadge(byId('jludrcom-config-state'), valid ? t('valid') : t('needs_attention'), valid ? 'is-running' : 'is-warning');
-		setText('jludrcom-config-missing', missing);
-		setText('jludrcom-config-warnings', warnings);
-		setText('jludrcom-config-count', config ? String(config.parsed_keys || 0) + ' / ' + String(config.non_empty_lines || 0) : '-');
+	/* Rendering: everything on screen is derived from the variables above. */
+
+	function outcome(tone, name) {
+		return { tone: tone, title: t('summary.' + name), detail: t('summary.' + name + '.hint') };
 	}
 
-	function renderErrors(errors, lastError) {
-		var list = byId('jludrcom-error-list');
-		var badge = byId('jludrcom-error-state');
-		var topError = lastError || (errors && errors.length ? errors[0] : null);
-		var index;
-		if (!list) { return; }
-		while (list.firstChild) { list.removeChild(list.firstChild); }
-		if (!errors || !errors.length) {
-			var empty = document.createElement('li');
-			empty.className = 'jludrcom-empty';
-			empty.textContent = t('no_obvious_errors');
-			list.appendChild(empty);
-			setBadge(badge, t('clear'), 'is-running');
-			setText('jludrcom-error-title', t('no_recent_error'));
-			setText('jludrcom-error-line', '-');
-			setText('jludrcom-error-hint', t('continue_monitoring'));
-			return;
+	/* Issues are newest first, so the first sign-in event decides. */
+	function signInProblem(items) {
+		var index, key;
+		for (index = 0; index < items.length; index++) {
+			key = items[index].title_key || keyFor(items[index].title);
+			if (key in SIGN_IN_EVENTS) { return SIGN_IN_EVENTS[key] ? items[index] : null; }
 		}
-		for (index = 0; index < errors.length; index++) {
-			var item = document.createElement('li');
-			var title = document.createElement('div');
-			title.className = 'jludrcom-error-title';
-			title.textContent = translateRawText({ key: errors[index].title_key, text: errors[index].title || t('issue') });
-			item.appendChild(title);
-			if (errors[index].line) {
-				var line = document.createElement('span');
-				line.className = 'jludrcom-error-line';
-				line.textContent = errors[index].line;
-				item.appendChild(line);
-			}
-			if (errors[index].hint) {
-				var hint = document.createElement('span');
-				hint.className = 'jludrcom-error-hint';
-				hint.textContent = translateRawText({ key: errors[index].hint_key, text: errors[index].hint });
-				item.appendChild(hint);
-			}
-			list.appendChild(item);
+		return null;
+	}
+
+	function summarize() {
+		var network, problem, rejection, result;
+		if (stale) { return outcome('warn', 'unavailable'); }
+		if (!snapshot) { return outcome('busy', 'checking'); }
+		network = snapshot.network || {};
+		if (!snapshot.running) {
+			return outcome('off', list((snapshot.config || {}).missing_keys).length ? 'incomplete' : 'stopped');
 		}
-		setBadge(badge, topError && topError.severity === 'critical' ? t('critical') : (topError && topError.severity === 'warning' ? t('warning') : t('info')), topError && topError.severity === 'critical' ? 'is-critical' : (topError && topError.severity === 'warning' ? 'is-warning' : 'is-info'));
-		setText('jludrcom-error-title', translateRawText({ key: topError.title_key, text: topError.title || '-' }));
-		setText('jludrcom-error-line', topError.line || '-');
-		setText('jludrcom-error-hint', translateRawText({ key: topError.hint_key, text: topError.hint || '-' }));
+		if (network.port_mode === 'blocked') {
+			return { tone: 'bad', title: t('issue.portStillOccupied.title'), detail: t('issue.portStillOccupied.hint') };
+		}
+		problem = network.challenge_code === 'authenticated' ? null : signInProblem(list(snapshot.errors));
+		if (problem) {
+			return {
+				tone: SEVERITY_TONES[problem.severity] || 'warn',
+				title: translate(problem.title_key, problem.title),
+				detail: translate(problem.hint_key, problem.hint)
+			};
+		}
+		rejection = /Login failed >>> (.+)$/.exec(network.challenge_line || '');
+		if (rejection) {
+			return { tone: 'bad', title: t('summary.signInFailed'), detail: translate('', rejection[1]) };
+		}
+		result = OUTCOMES[network.challenge_code] || ['busy', 'running'];
+		return outcome(result[0], result[1]);
+	}
+
+	function renderSummary() {
+		var summary = summarize();
+
+		setTone(byId('jludrcom-glyph'), summary.tone);
+
+		setText(byId('jludrcom-headline'), summary.title);
+		setText(byId('jludrcom-headline-detail'), summary.detail);
+	}
+
+	function setRow(name, value, tone, detail) {
+		var node = byId('jludrcom-' + name);
+		var extra = byId('jludrcom-' + name + '-detail');
+		setText(node, String(value || '–'));
+		setTone(node, tone);
+		if (extra) { setText(extra, detail || ''); }
+	}
+
+	function joinParts(parts) {
+		return parts.filter(function (part) { return !!part; }).join(' · ');
+	}
+
+	function label(group, code, fallback) {
+		return TEXT[group + '.' + code] ? t(group + '.' + code) : (fallback || '');
 	}
 
 	function renderNetwork(network) {
-		var stateText = t('unknown');
-		var stateClass = 'is-info';
-		var bindLabel = '-';
-		var routeLabel = '-';
-		var hostLabel = '-';
-		var challengeLabel = '-';
-		var ownersLabel = '-';
-		var recoveryLabel = '-';
-		if (!network) {
-			setBadge(byId('jludrcom-network-state'), t('unavailable'), 'is-warning');
-			setText('jludrcom-network-bind', bindLabel);
-			setText('jludrcom-network-route', routeLabel);
-			setText('jludrcom-network-host-ip', hostLabel);
-			setText('jludrcom-network-challenge', challengeLabel);
-			setText('jludrcom-network-port-owners', ownersLabel);
-			setText('jludrcom-network-recovery', recoveryLabel);
-			return;
-		}
+		var code = network.challenge_code;
+		var replied = code === 'authenticated' || code === 'received';
+		var silent = code === 'timeout' || code === 'unreachable';
+		var mismatch = !!network.configured_host_ip && !!network.route_source_ip && network.configured_host_ip !== network.route_source_ip;
+		var portTones = { blocked: 'bad', listening: 'ok', free: 'off' };
+		var pids = list(network.port_pids);
+		var owners = joinParts([list(network.port_owners).join(', '), pids.length ? 'PID ' + pids.join(', ') : '']);
+		var recoveryFailed = network.recovery_status === 'failed' || network.recovery_status === 'busy';
 
-		if (network.port_mode === 'blocked') {
-			stateText = t('port_blocked');
-			stateClass = 'is-critical';
-		} else if (network.challenge_code === 'authenticated' || network.challenge_code === 'received') {
-			stateText = t('ready');
-			stateClass = 'is-running';
-		} else if (network.port_mode === 'listening') {
-			stateText = t('listening');
-			stateClass = 'is-info';
-		} else if (network.port_mode === 'free') {
-			stateText = t('idle');
-			stateClass = 'is-warning';
-		}
+		setRow('network-server', network.configured_server || t('not_set'), network.configured_server ? '' : 'warn');
 
-		bindLabel = String(network.bind_port || '61440') + ' / ' + translateRawText(network.port_mode || t('unknown'));
-		routeLabel = network.route_line || ((network.interface || network.route_source_ip) ? [network.interface || t('unknown_iface'), network.route_source_ip || t('no_src')].join(' · ') : t('route_not_checked'));
-		hostLabel = (network.configured_host_ip || t('unset')) + ' / ' + (network.route_source_ip || t('no_src'));
-		challengeLabel = translateRawText(network.challenge_status || t('idle'));
-		if (network.challenge_line) { challengeLabel += ' · ' + network.challenge_line; }
-		ownersLabel = joinList(network.port_owners, network.port_line || t('no_listener'));
-		if (network.port_pids && network.port_pids.length) { ownersLabel += ' · pid ' + network.port_pids.join(', '); }
-		recoveryLabel = translateRawText(network.recovery_message) || (network.auto_port_recovery ? t('auto_recovery_armed') : t('disabled'));
-		if (network.recovery_time) { recoveryLabel += ' · ' + network.recovery_time; }
+		setText(byId('jludrcom-current-ip'), network.wan_address || network.route_source_ip || t('not_available'));
+		setText(byId('jludrcom-current-process'), t(snapshot.running ? 'running' : 'stopped'));
 
-		setBadge(byId('jludrcom-network-state'), stateText, stateClass);
-		setText('jludrcom-network-bind', bindLabel);
-		setText('jludrcom-network-route', routeLabel);
-		setText('jludrcom-network-host-ip', hostLabel);
-		setText('jludrcom-network-challenge', challengeLabel);
-		setText('jludrcom-network-port-owners', ownersLabel);
-		setText('jludrcom-network-recovery', recoveryLabel);
+		setRow('network-challenge', label('challenge', code, network.challenge_status), replied ? 'ok' : (silent ? 'warn' : 'off'), network.challenge_line);
+		setRow('network-route', joinParts([network.interface, network.route_source_ip]) || t('not_available'), network.configured_server && !network.route_line ? 'warn' : '', network.route_line);
+		setRow('network-host-ip', network.configured_host_ip || t('not_set'), mismatch || !network.configured_host_ip ? 'warn' : '', mismatch ? t('route_mismatch', { ip: network.route_source_ip }) : '');
+		setRow('network-wan', joinParts([label('wan', network.wan_proto, network.wan_proto), network.wan_device, network.wan_address]) || t('not_available'));
+		setRow('network-bind', joinParts([network.bind_port, label('port', network.port_mode, network.port_mode)]), portTones[network.port_mode]);
+		setRow('network-port-owners', owners || t(network.port_line ? 'not_available' : 'none'), '', owners ? '' : network.port_line);
+		setRow('network-recovery', translate('', network.recovery_message) || t(network.auto_port_recovery ? 'recovery_ready' : 'off'), recoveryFailed ? 'warn' : '', network.recovery_time);
 	}
 
-	function renderAutostartToggle(enabled) {
-		var button = byId('jludrcom-toggle-autostart');
-		if (!button) { return; }
-		button.textContent = enabled ? t('disable_autostart') : t('enable_autostart');
-		button.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+	function renderConfig(config) {
+		var missing = list(config.missing_keys);
+		var warnings = list(config.warnings).map(function (item) { return translate(item.key, item.text); });
+		setRow('config-state', t(config.valid ? 'valid' : 'needs_attention'), config.valid ? 'ok' : 'warn');
+		setRow('config-missing', missing.join(', ') || t('none'), missing.length ? 'warn' : '');
+		setRow('config-warnings', warnings.length || t('none'), warnings.length ? 'warn' : '', warnings.join('\n'));
+		setRow('config-count', t('parsed_value', { keys: config.parsed_keys || 0, lines: config.non_empty_lines || 0 }));
 	}
 
-	function renderStatus(data) {
-		lastStatusData = data;
-		setBadge(byId('jludrcom-service-state'), data.running ? t('running') : t('stopped'), data.running ? 'is-running' : 'is-stopped');
-		setText('jludrcom-service-pid', data.pid || 'N/A');
-		setText('jludrcom-updated-at', data.updated_at || '-');
-		setText('jludrcom-log-source', data.log_source || '-');
-		setText('jludrcom-log-source-text', data.log_source || '-');
-		setBadge(byId('jludrcom-service-enabled'), data.enabled ? t('enabled') : t('disabled'), data.enabled ? 'is-running' : 'is-warning');
-		renderAutostartToggle(!!data.enabled);
-		renderNetwork(data.network || null);
-		renderConfig(data.config || {});
-		renderErrors(data.errors || [], data.last_error || null);
+	function renderDetails() {
+		if (!snapshot) { return; }
+		setText(byId('jludrcom-updated-at'), snapshot.updated_at || '–');
+		setRow('service-state', t(snapshot.running ? 'running' : 'stopped'), snapshot.running ? 'ok' : 'off');
+		setRow('service-pid', snapshot.pid);
+		renderNetwork(snapshot.network || {});
+		renderConfig(snapshot.config || {});
 	}
 
-	function renderLogs(data) {
-		lastLogsData = data;
-		setText('jludrcom-log-source-text', data.log_source || '-');
-		byId('jludrcom-log-output').textContent = data.logs || t('no_logs_yet');
-		if (data.errors) { renderErrors(data.errors, data.last_error || null); }
+	function issueItem(issue) {
+		var item = element('li', 'jl-issue');
+		var mark = element('span', 'jl-mark', issue.severity === 'info' ? 'i' : '!');
+		var body = element('div', 'jl-issue-body');
+		var title = element('p', 'jl-issue-title', translate(issue.title_key, issue.title));
+		setTone(item, SEVERITY_TONES[issue.severity] || 'info');
+		mark.setAttribute('aria-hidden', 'true');
+		title.appendChild(element('span', 'jl-muted', label('severity', issue.severity, issue.severity)));
+		body.appendChild(title);
+		if (issue.hint) { body.appendChild(element('p', 'jl-issue-hint', translate(issue.hint_key, issue.hint))); }
+		if (issue.line) { body.appendChild(element('p', 'jl-raw', translate('', issue.line))); }
+		item.appendChild(mark);
+		item.appendChild(body);
+		return item;
 	}
 
-	function clearRefreshTimer() {
-		if (refreshTimer) {
-			window.clearTimeout(refreshTimer);
-			refreshTimer = null;
-		}
-	}
-
-	function scheduleRefresh(delay) {
-		clearRefreshTimer();
-		if (!autoRefresh || document.hidden) { return; }
-		refreshTimer = window.setTimeout(function() { refreshAll(true); }, delay || AUTO_REFRESH_INTERVAL);
-	}
-
-	function refreshStatus(done) {
-		request('GET', statusUrl, null, function(ok, data) {
-			if (ok && data) { renderStatus(data); }
-			else { renderNetwork(null); }
-			if (done) { done(ok, data); }
+	function renderIssues() {
+		var target = byId('jludrcom-error-list');
+		var signature = language + stale + JSON.stringify(issues);
+		var count = 0;
+		var emptyKey = stale ? 'not_available' : 'diagnostics_waiting';
+		if (signature === issuesSignature) { return; }
+		issuesSignature = signature;
+		target.textContent = '';
+		list(issues).forEach(function (issue) {
+			if (issue.severity !== 'info') { count++; }
+			target.appendChild(issueItem(issue));
 		});
+		var state = byId('jludrcom-error-state');
+		setTone(state, !stale && issues && !count ? 'ok' : '');
+		setText(state, stale || !issues ? t(emptyKey) : (count ? t('diagnostics_count', { count: count }) : t('diagnostics_none')));
 	}
 
-	function refreshLogs(done) {
-		request('GET', logsUrl, null, function(ok, data) {
-			if (ok && data) { renderLogs(data); }
-			if (done) { done(ok, data); }
-		});
+	function renderLogs() {
+		var selection = window.getSelection();
+		var follow = logOutput.clientHeight > 0 && logOutput.scrollHeight - logOutput.scrollTop - logOutput.clientHeight < 24;
+		if (!logs) { return; }
+		setText(byId('jludrcom-log-source'), logs.log_source || '–');
+		/* Leave the log alone while the user is selecting text to copy. */
+		if (selection && !selection.isCollapsed && logOutput.contains(selection.anchorNode)) { return; }
+		setText(logOutput, logs.logs || t('no_logs_yet'));
+		if (follow) { logOutput.scrollTop = logOutput.scrollHeight; }
 	}
 
-	function refreshAll(silent) {
-		if (refreshBusy) {
-			if (!silent) { setFeedback(t('refresh_busy'), 'is-pending'); }
-			return;
+	/* aria-disabled instead of disabled, so keyboard focus is not lost during an action. */
+	function setLocked(node, locked) {
+		node.setAttribute('aria-disabled', locked ? 'true' : 'false');
+	}
+
+	function renderControls() {
+		var buttons = root.querySelectorAll('[data-service-action]');
+		var autostart = byId('jludrcom-toggle-autostart');
+		var locked = actionBusy || submitting;
+		var suggested = snapshot ? (snapshot.running ? 'restart' : 'start') : '';
+		var index;
+		for (index = 0; index < buttons.length; index++) {
+			buttons[index].classList.toggle('is-primary', buttons[index].getAttribute('data-service-action') === suggested);
+			var action = buttons[index].getAttribute('data-service-action');
+			buttons[index].hidden = !!snapshot && (snapshot.running ? action === 'start' : action !== 'start');
+			setLocked(buttons[index], locked || !snapshot);
 		}
+		setLocked(autostart, locked || !snapshot);
+		autostart.setAttribute('aria-checked', snapshot && snapshot.enabled ? 'true' : 'false');
 
-		clearRefreshTimer();
-		refreshBusy = true;
-		refreshStatus(function(statusOk) {
-			refreshLogs(function(logsOk) {
-				refreshBusy = false;
-				if (!silent) {
-					if (statusOk && logsOk) {
-						setFeedback(t('refresh_ok'), 'is-ok');
-					} else if (statusOk) {
-						setFeedback(t('refresh_status_only'), 'is-warning');
-					} else if (logsOk) {
-						setFeedback(t('refresh_logs_only'), 'is-warning');
-					} else {
-						setFeedback(t('refresh_failed'), 'is-error');
-					}
+		setLocked(byId('jludrcom-refresh-all'), locked);
+		setLocked(byId('jludrcom-save'), locked);
+		setText(byId('jludrcom-toggle-refresh'), t(autoRefresh ? 'pause_auto_refresh' : 'resume_auto_refresh'));
+
+	}
+
+	function scrollEditor() {
+		gutter.scrollTop = conf.scrollTop;
+		syntax.scrollTop = conf.scrollTop;
+		syntax.scrollLeft = conf.scrollLeft;
+	}
+
+	function sizeEditor() {
+		var bottom = (conf.offsetHeight - conf.clientHeight) + 'px';
+		gutter.style.bottom = bottom;
+		syntax.style.bottom = bottom;
+		syntax.style.right = (conf.offsetWidth - conf.clientWidth) + 'px';
+		scrollEditor();
+	}
+
+	function numberLines() {
+		var total = conf.value.split('\n').length;
+		var numbers = [];
+		if (total === lineCount) { return; }
+		lineCount = total;
+		if (total <= 9999) {
+			while (numbers.length < total) { numbers.push(numbers.length + 1); }
+		}
+		setText(gutter, numbers.join('\n'));
+	}
+
+	/* Never parse configuration as HTML. Large drafts stay plain text. */
+	function colorize() {
+		var fragment = document.createDocumentFragment();
+		syntax.textContent = '';
+		if (lineCount > 512 || conf.value.length > 65536) { return; }
+		conf.value.split('\n').forEach(function (line, i) {
+			var field = /^(\s*[\w.]+\s*)(=\s*)(.*)$/.exec(line);
+			if (i) { fragment.appendChild(document.createTextNode('\n')); }
+			if (!field) {
+				fragment.appendChild(element('span', 'jl-comment', line));
+				return;
+			}
+			fragment.appendChild(element('span', 'jl-key', field[1]));
+			fragment.appendChild(document.createTextNode(field[2]));
+			var value = field[1].trim() === 'password' && field[3] ? '••••••••' : field[3];
+			fragment.appendChild(element('span', /^['"]/.test(value) ? 'jl-string' : 'jl-value', value));
+		});
+		fragment.appendChild(document.createTextNode('\u200b'));
+		syntax.appendChild(fragment);
+		sizeEditor();
+	}
+
+	function renderEditorState() {
+		byId('jl-tab-config').classList.toggle('is-dirty', isDirty() && !submitting);
+		setText(byId('jludrcom-editor-state'), submitting ? t('saving') : (isDirty() ? t('unsaved_changes') : ''));
+	}
+
+	function renderFeedback() {
+		var node = byId('jludrcom-feedback');
+		setText(node, feedback ? translate(feedback.key, feedback.text) : '');
+		setTone(node, feedback ? feedback.tone : '');
+	}
+
+	function render() {
+		renderSummary();
+		renderDetails();
+		renderIssues();
+		renderLogs();
+		renderControls();
+		renderEditorState();
+		renderFeedback();
+	}
+
+	/* Requests */
+
+	function setFeedback(key, text, tone, fromPoll) {
+		feedback = { key: key, text: text, tone: tone, fromPoll: !!fromPoll };
+	}
+
+	/* done(payload, httpStatus): payload is null unless the reply was JSON; status 0 means no reply. */
+	function request(method, url, body, timeout, done) {
+		var xhr = new XMLHttpRequest();
+		xhr.open(method, url, true);
+		xhr.timeout = timeout;
+		xhr.onload = function () {
+			var payload = null;
+			try { payload = JSON.parse(xhr.responseText); } catch (error) { payload = null; }
+			done(payload && typeof payload === 'object' ? payload : null, xhr.status);
+		};
+		xhr.onerror = xhr.ontimeout = function () { done(null, 0); };
+		if (body) { xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded; charset=UTF-8'); }
+		xhr.send(body);
+		return xhr;
+	}
+
+	function get(attribute, done) {
+		var query = attribute === 'data-status-url' ? '?logs=1&_=' : '?_=';
+		return request('GET', root.getAttribute(attribute) + query + new Date().getTime(), null, POLL_TIMEOUT, done);
+	}
+
+	function isStatus(data) { return !!data && typeof data.running === 'boolean'; }
+
+	function applyStatus(data) {
+		snapshot = data;
+		issues = list(data.errors);
+		stale = false;
+	}
+
+	function schedule() {
+		window.clearTimeout(timer);
+		if (autoRefresh && !expired && !document.hidden) {
+			timer = window.setTimeout(function () { poll(false); }, Math.min(POLL_INTERVAL * Math.pow(2, failures), POLL_MAX_INTERVAL));
+		}
+	}
+
+	function cancelPoll() {
+		window.clearTimeout(timer);
+		if (pollXhr) { pollXhr.abort(); }
+		pollXhr = null;
+		announce = false;
+	}
+
+	function finishPoll(statusOk, logsOk, code) {
+		var key = 'refresh_ok';
+		if (!statusOk && !logsOk) { key = code === 403 ? 'session_expired' : 'refresh_failed'; }
+		else if (!statusOk) { key = 'refresh_logs_only'; }
+		else if (!logsOk) { key = 'refresh_status_only'; }
+
+		pollXhr = null;
+		stale = !statusOk;
+		expired = key === 'session_expired';
+		failures = key === 'refresh_ok' ? 0 : failures + 1;
+		if (failures || announce) { setFeedback(key, '', failures ? 'warn' : 'ok', true); }
+		else if (feedback && feedback.fromPoll) { feedback = null; }
+		announce = false;
+		render();
+		schedule();
+	}
+
+	/* Prefer one snapshot. Older controllers expose logs on a separate endpoint. */
+	function poll(manual) {
+		if (actionBusy || submitting) { return; }
+		announce = announce || manual;
+		window.clearTimeout(timer);
+		if (pollXhr) { return; }
+		pollXhr = get('data-status-url', function (data, code) {
+			var statusOk = isStatus(data);
+			if (statusOk) {
+				applyStatus(data);
+				if (typeof data.logs === 'string') {
+					logs = data;
+					finishPoll(true, true, code);
+					return;
 				}
-				scheduleRefresh();
+				render();
+			} else if (code === 0 || code === 403) {
+				finishPoll(false, false, code);
+				return;
+			}
+			pollXhr = get('data-logs-url', function (logData, logCode) {
+				var logsOk = !!logData && typeof logData.logs === 'string';
+				if (logsOk) {
+					logs = logData;
+					issues = list(logData.errors);
+				}
+				finishPoll(statusOk, logsOk, logCode);
 			});
 		});
 	}
 
-	function translateAction(action) {
-		if (action === 'start') { return t('start_service'); }
-		if (action === 'restart') { return t('restart_service'); }
-		if (action === 'stop') { return t('stop_service'); }
-		if (action === 'enable') { return t('enable_autostart'); }
-		if (action === 'disable') { return t('disable_autostart'); }
-		return translateRawText(action);
-	}
-
-	function triggerService(action) {
-		clearRefreshTimer();
-		setFeedback(t('submitting_service_action', { action: translateAction(action) }), 'is-pending');
-		setControlsDisabled(true);
-		request('POST', serviceUrl, { token: token, action: action }, function(ok, data) {
-			if (ok && data && data.ok) {
-				if (data.status) { renderStatus(data.status); }
-				setFeedback(translateRawText({ key: data.message_key, text: data.message || t('service_action_done') }), 'is-ok');
-				window.setTimeout(function() { refreshAll(true); }, 1500);
+	function runAction(action) {
+		var body = 'token=' + encodeURIComponent(root.getAttribute('data-token')) + '&action=' + encodeURIComponent(action);
+		if (actionBusy || submitting) { return; }
+		cancelPoll();
+		actionBusy = true;
+		expired = false;
+		setFeedback('action_' + action, '', 'busy');
+		render();
+		request('POST', root.getAttribute('data-service-url'), body, ACTION_TIMEOUT, function (data, code) {
+			actionBusy = false;
+			if (data && isStatus(data.status)) { applyStatus(data.status); }
+			if (data && data.ok) {
+				setFeedback(data.message_key || 'service.actionSubmitted', data.message, 'ok');
+			} else if (code === 403) {
+				expired = true;
+				setFeedback('session_expired', '', 'bad');
+			} else if (data && (data.error_key || data.error)) {
+				setFeedback(data.error_key, data.error, 'bad');
 			} else {
-				setFeedback((data && (data.error || data.error_key)) ? translateRawText({ key: data.error_key, text: data.error || t('service_action_failed') }) : t('service_action_failed'), 'is-error');
-				scheduleRefresh(AUTO_REFRESH_INTERVAL);
+				setFeedback(code ? 'service_action_failed' : 'service_action_unknown', '', 'bad');
 			}
-			setControlsDisabled(false);
+			render();
+			if (!expired) { timer = window.setTimeout(function () { poll(false); }, 1500); }
 		});
 	}
 
-	function bindActions() {
-		var buttons = document.querySelectorAll('[data-service-action]');
-		var i;
-		for (i = 0; i < buttons.length; i++) {
-			buttons[i].onclick = function() { triggerService(this.getAttribute('data-service-action')); };
+	/* Events */
+
+	function isDirty() { return rejected || conf.value !== conf.defaultValue; }
+
+	root.addEventListener('click', function (event) {
+		var action = event.target.getAttribute('data-service-action');
+		if (action) { runAction(action); }
+	});
+
+	byId('jludrcom-toggle-autostart').addEventListener('click', function () {
+		if (snapshot) { runAction(snapshot.enabled ? 'disable' : 'enable'); }
+	});
+
+	byId('jludrcom-refresh-all').addEventListener('click', function () { poll(true); });
+
+	byId('jludrcom-toggle-refresh').addEventListener('click', function () {
+		autoRefresh = !autoRefresh;
+		setFeedback(autoRefresh ? 'auto_refresh_enabled' : 'auto_refresh_paused', '', 'info');
+		render();
+		if (autoRefresh) {
+			failures = 0;
+			poll(false);
+		} else if (!actionBusy) {
+			window.clearTimeout(timer);
 		}
-		byId('jludrcom-toggle-autostart').onclick = function() {
-			triggerService(lastStatusData && lastStatusData.enabled ? 'disable' : 'enable');
-		};
-		byId('jludrcom-refresh-all').onclick = function() { refreshAll(false); };
-		var languageSelector = byId('jludrcom-language');
-		if (languageSelector) {
-			languageSelector.onchange = function() { setLanguage(this.value); };
+	});
+
+	byId('jludrcom-language').addEventListener('change', function () {
+		language = this.value === 'zh-CN' ? 'zh-CN' : 'en';
+		try { window.localStorage.setItem(LANGUAGE_KEY, language); } catch (error) { /* Storage can be blocked. */ }
+		applyLanguage();
+	});
+
+	conf.addEventListener('input', function () {
+		numberLines();
+		renderEditorState();
+	});
+	conf.addEventListener('blur', colorize);
+	conf.addEventListener('scroll', scrollEditor);
+	if (window.ResizeObserver) {
+		new ResizeObserver(sizeEditor).observe(conf);
+	} else {
+		window.addEventListener('resize', sizeEditor);
+	}
+	numberLines();
+	colorize();
+
+	byId('jludrcom-config-form').addEventListener('submit', function (event) {
+		if (actionBusy || submitting) {
+			event.preventDefault();
+			return;
 		}
-		byId('jludrcom-toggle-refresh').onclick = function() {
-			autoRefresh = !autoRefresh;
-			updateAutoRefreshButton();
-			if (autoRefresh) {
-				setFeedback(document.hidden ? t('auto_refresh_resume_visible') : t('auto_refresh_enabled'), 'is-ok');
-				scheduleRefresh(1000);
-			} else {
-				clearRefreshTimer();
-				setFeedback(t('auto_refresh_paused'), 'is-pending');
-			}
-		};
-		if (document.addEventListener) {
-			document.addEventListener('visibilitychange', function() {
-				if (!autoRefresh) { return; }
-				if (document.hidden) {
-					clearRefreshTimer();
-					setFeedback(t('auto_refresh_hidden'), 'is-pending');
-				} else {
-					setFeedback(t('auto_refresh_resumed'), 'is-ok');
-					refreshAll(true);
-				}
-			});
+		/* The button must stay enabled here, or its service_action value is not submitted. */
+		submitting = true;
+		cancelPoll();
+		render();
+	});
+
+	window.addEventListener('beforeunload', function (event) {
+		if (!submitting && isDirty()) {
+			event.preventDefault();
+			event.returnValue = '';
+		}
+	});
+
+	window.addEventListener('pageshow', function (event) {
+		if (event.persisted) {
+			submitting = false;
+			numberLines();
+			colorize();
+			render();
+			poll(false);
+		}
+	});
+
+	document.addEventListener('visibilitychange', function () {
+		if (document.hidden) { window.clearTimeout(timer); }
+		else if (autoRefresh && !expired) { poll(false); }
+	});
+
+	/* The same form stays mounted while the user checks status or reads the log. */
+	var tabs = root.querySelectorAll('[role="tab"]');
+	function showView(index) {
+		for (var i = 0; i < tabs.length; i++) {
+			var active = index === i;
+			tabs[i].setAttribute('aria-selected', String(active));
+			tabs[i].tabIndex = active ? 0 : -1;
+			byId(tabs[i].getAttribute('aria-controls')).hidden = !active;
+		}
+		if (index === 1) { sizeEditor(); }
+		if (index === 2 && !logOutput.hasAttribute('data-opened')) {
+			logOutput.scrollTop = logOutput.scrollHeight;
+			logOutput.setAttribute('data-opened', '');
 		}
 	}
-
-	currentLanguage = detectInitialLanguage();
-	applyStaticTranslations();
-	bindActions();
-	refreshAll(false);
+	Array.prototype.forEach.call(tabs, function (tab, index) {
+		tab.addEventListener('click', function () { showView(index); });
+		tab.addEventListener('keydown', function (event) {
+			var next;
+			if (event.key === 'ArrowRight') { next = (index + 1) % tabs.length; }
+			else if (event.key === 'ArrowLeft') { next = (index + tabs.length - 1) % tabs.length; }
+			else if (event.key === 'Home') { next = 0; }
+			else if (event.key === 'End') { next = tabs.length - 1; }
+			else { return; }
+			event.preventDefault();
+			showView(next);
+			tabs[next].focus();
+		});
+	});
+	root.querySelector('[role="tablist"]').hidden = false;
+	showView(rejected ? 1 : 0);
+	applyLanguage();
+	poll(false);
 })();
 </script>
 <%+footer%>
