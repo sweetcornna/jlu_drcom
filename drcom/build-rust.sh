@@ -73,7 +73,13 @@ EOF
     flags+=" -C link-arg=-mabi=64 -C target-feature=+soft-float"
     ;;
   powerpc64_*) target=powerpc64-unknown-linux-musl ;;
-  powerpc_8548) target=powerpc-unknown-linux-muslspe ;;
+  powerpc_8548)
+    # OpenWrt's e500 SDK uses the regular musl soft-float ABI, not muslspe.
+    # Build std and the client alike without classic FPU or SPE instructions.
+    target=powerpc-unknown-linux-musl
+    flags+=" -C target-cpu=e500 -Zllvm-target-feature=+msync,-hard-float,-fpu,-spe"
+    flags+=" -C link-arg=-mcpu=8548 -C link-arg=-msoft-float"
+    ;;
   powerpc_*) target=powerpc-unknown-linux-musl ;;
   riscv64_*) target=riscv64gc-unknown-linux-musl ;;
   loongarch64_*) target=loongarch64-unknown-linux-musl ;;
